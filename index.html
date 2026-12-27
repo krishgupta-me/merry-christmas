@@ -81,6 +81,9 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 #tv .cursor{position:absolute;left:.06em;top:.1em;width:.46em;height:.86em;background:#2ee6c8;box-shadow:0 0 8px rgba(46,230,200,.65);animation:blink 1.05s steps(1) infinite}
 @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
 #tv .tip{position:absolute;right:3%;bottom:0;min-height:44px;padding:0 4%;font-family:inherit;color:#2ee6c8;font-size:max(3.6cqw,15px);font-weight:400;line-height:1;opacity:0;transition:opacity .8s}#tv .tip.on{opacity:.85}
+#tv #intro-sound{left:3%;right:auto;opacity:.85}
+#tv #intro-sound[aria-pressed="true"]{color:#b0fff0}
+#tv #intro-sound:focus-visible{outline:1px solid currentColor;outline-offset:-4px}
 #tv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tv #gate{opacity:0}
 @media(prefers-reduced-motion:reduce){#tv .star{opacity:.75}}
@@ -100,7 +103,7 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 <div id="lost" role="alert" hidden><span>The picture stopped, but nothing is broken.</span><button id="reload">Open it again</button></div>
 <nav id="menu" hidden aria-label="Menu"><p id="found"></p><button id="resume">Continue</button><button id="sit">Sit by the window</button><button id="hint">Give me a hint</button><button id="place"></button><button id="song">Play our song</button><button id="sound">Turn sound off</button><small class="keys">W A S D or arrow keys to walk, mouse to look, Shift to go faster, click or press E to open a gift.</small></nav>
 <main id="gate"><h1 class="big" id="who">Anu</h1><p class="sub">Merry Christmas, and happy six months.</p><div id="start"><button id="go" hidden>Begin</button><p id="msg" role="status">Lighting the lanterns…</p></div><div id="bar"><i></i></div></main>
-<div id="tv" hidden><div class="monitor"><div class="blue"></div><div class="drop"></div><svg viewBox="0 0 640 600" aria-hidden="true" focusable="false"><defs><mask id="tvhole"><rect width="640" height="600" fill="#fff"/><rect x="78" y="68" width="484" height="372" rx="26" fill="#000"/></mask><linearGradient id="tv-plastic" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#f0eee7"/><stop offset=".38" stop-color="#dcd9d0"/><stop offset=".78" stop-color="#b9b6ad"/><stop offset="1" stop-color="#9d9a92"/></linearGradient><linearGradient id="tv-bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfccc2"/><stop offset=".12" stop-color="#e3e0d6"/><stop offset=".85" stop-color="#b3b0a6"/><stop offset="1" stop-color="#8f8c84"/></linearGradient><linearGradient id="tv-stand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c6bc"/><stop offset="1" stop-color="#8a877f"/></linearGradient><linearGradient id="tv-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dedbd2"/><stop offset=".45" stop-color="#bdbab0"/><stop offset="1" stop-color="#87847c"/></linearGradient></defs><g mask="url(#tvhole)"><ellipse cx="320" cy="572" rx="185" ry="17" fill="#00004d" opacity=".38"/><path d="M272 492 L368 492 L386 548 L254 548 Z" fill="url(#tv-stand)"/><path d="M272 492 L300 492 L292 548 L254 548 Z" fill="#fff" opacity=".14"/><path d="M340 492 L368 492 L386 548 L356 548 Z" fill="#000" opacity=".16"/><rect x="188" y="540" width="264" height="30" rx="15" fill="url(#tv-base)"/><rect x="188" y="540" width="264" height="11" rx="5.5" fill="#fff" opacity=".22"/><rect x="188" y="562" width="264" height="8" rx="4" fill="#000" opacity=".18"/><rect x="30" y="24" width="580" height="482" rx="44" fill="url(#tv-plastic)"/><rect x="30" y="24" width="580" height="482" rx="44" fill="none" stroke="#7e7b73" stroke-width="2" opacity=".55"/><path d="M74 26 L566 26 Q608 26 610 68 L610 84 Q420 52 74 44 Z" fill="#fff" opacity=".35"/><path d="M32 90 Q34 40 84 28 L96 28 Q56 60 54 470 Q40 430 32 380 Z" fill="#fff" opacity=".20"/><path d="M608 90 Q606 40 556 28 L544 28 Q584 60 586 470 Q600 430 608 380 Z" fill="#000" opacity=".13"/><path d="M60 506 L580 506 Q610 506 610 462 L610 448 Q320 488 30 448 L30 462 Q30 506 60 506 Z" fill="#000" opacity=".12"/><rect x="54" y="46" width="532" height="416" rx="34" fill="url(#tv-bezel)"/><rect x="54" y="46" width="532" height="416" rx="34" fill="none" stroke="#8b887f" stroke-width="2" opacity=".6"/><path d="M88 48 L552 48 Q584 48 586 80 L586 92 Q320 66 54 92 L54 80 Q54 48 88 48 Z" fill="#000" opacity=".10"/><path d="M88 460 L552 460 Q586 460 586 428 L586 416 Q320 444 54 416 L54 428 Q54 460 88 460 Z" fill="#fff" opacity=".16"/><rect x="68" y="58" width="504" height="392" rx="32" fill="#26282a"/><rect x="68" y="58" width="504" height="392" rx="32" fill="none" stroke="#55534d" stroke-width="2"/><g fill="#8f8c83"><rect x="84" y="476" width="54" height="4" rx="2"/><rect x="84" y="485" width="54" height="4" rx="2"/><rect x="84" y="494" width="38" height="4" rx="2"/></g><circle cx="320" cy="486" r="5" fill="#a8a59c"/><circle cx="318.5" cy="484.5" r="1.8" fill="#e9e6dd"/><g><rect x="448" y="478" width="26" height="13" rx="6.5" fill="#b5b2a9" stroke="#84817a"/><rect x="482" y="478" width="26" height="13" rx="6.5" fill="#b5b2a9" stroke="#84817a"/><rect x="516" y="478" width="26" height="13" rx="6.5" fill="#a9a69d" stroke="#7c7971"/><rect x="450" y="479.5" width="22" height="4" rx="2" fill="#fff" opacity=".35"/><rect x="484" y="479.5" width="22" height="4" rx="2" fill="#fff" opacity=".35"/><rect x="518" y="479.5" width="22" height="4" rx="2" fill="#fff" opacity=".3"/></g><circle cx="558" cy="484.5" r="4" fill="#2ee6c8"/><circle cx="558" cy="484.5" r="8" fill="#2ee6c8" opacity=".18"/></g></svg><div class="screen"><div class="dark"></div><div class="ink"><svg class="smiley" viewBox="0 0 13 9" aria-hidden="true" shape-rendering="crispEdges"><g fill="#fff"><rect x="2" y="0" width="2" height="2"/><rect x="9" y="0" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="2" y="6" width="2" height="2"/><rect x="4" y="7" width="5" height="2"/><rect x="9" y="6" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/></g></svg><span aria-hidden="true"><span class="star" style="left:7%;top:12%;font-size:5cqw;--d:2.4s;--delay:0s">*</span><span class="star" style="left:17%;top:30%;font-size:3.6cqw;--d:3.1s;--delay:.7s">*</span><span class="star" style="left:88%;top:16%;font-size:4.4cqw;--d:2.8s;--delay:1.2s">*</span><span class="star" style="left:80%;top:38%;font-size:3.2cqw;--d:3.4s;--delay:.3s">*</span><span class="star" style="left:10%;top:62%;font-size:3.4cqw;--d:2.9s;--delay:1.6s">*</span><span class="star" style="left:91%;top:66%;font-size:4.8cqw;--d:2.5s;--delay:.9s">*</span><span class="star" style="left:26%;top:86%;font-size:3.8cqw;--d:3.2s;--delay:2s">*</span><span class="star" style="left:68%;top:88%;font-size:3.2cqw;--d:2.7s;--delay:1.4s">*</span><span class="star" style="left:46%;top:9%;font-size:3cqw;--d:3.6s;--delay:.5s">*</span><span class="star" style="left:93%;top:86%;font-size:3.4cqw;--d:3s;--delay:2.3s">*</span></span><p class="sr" id="tvread"></p><p class="type" id="type" aria-hidden="true"><span id="typed"></span><span class="hold"><span class="cursor"></span><span id="ahead"></span></span></p><button class="tip" id="tip"></button></div><div class="glass"></div></div></div></div>
+<div id="tv" hidden><div class="monitor"><div class="blue"></div><div class="drop"></div><svg viewBox="0 0 640 600" aria-hidden="true" focusable="false"><defs><mask id="tvhole"><rect width="640" height="600" fill="#fff"/><rect x="78" y="68" width="484" height="372" rx="26" fill="#000"/></mask><linearGradient id="tv-plastic" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#f0eee7"/><stop offset=".38" stop-color="#dcd9d0"/><stop offset=".78" stop-color="#b9b6ad"/><stop offset="1" stop-color="#9d9a92"/></linearGradient><linearGradient id="tv-bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfccc2"/><stop offset=".12" stop-color="#e3e0d6"/><stop offset=".85" stop-color="#b3b0a6"/><stop offset="1" stop-color="#8f8c84"/></linearGradient><linearGradient id="tv-stand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c6bc"/><stop offset="1" stop-color="#8a877f"/></linearGradient><linearGradient id="tv-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dedbd2"/><stop offset=".45" stop-color="#bdbab0"/><stop offset="1" stop-color="#87847c"/></linearGradient></defs><g mask="url(#tvhole)"><ellipse cx="320" cy="572" rx="185" ry="17" fill="#00004d" opacity=".38"/><path d="M272 492 L368 492 L386 548 L254 548 Z" fill="url(#tv-stand)"/><path d="M272 492 L300 492 L292 548 L254 548 Z" fill="#fff" opacity=".14"/><path d="M340 492 L368 492 L386 548 L356 548 Z" fill="#000" opacity=".16"/><rect x="188" y="540" width="264" height="30" rx="15" fill="url(#tv-base)"/><rect x="188" y="540" width="264" height="11" rx="5.5" fill="#fff" opacity=".22"/><rect x="188" y="562" width="264" height="8" rx="4" fill="#000" opacity=".18"/><rect x="30" y="24" width="580" height="482" rx="44" fill="url(#tv-plastic)"/><rect x="30" y="24" width="580" height="482" rx="44" fill="none" stroke="#7e7b73" stroke-width="2" opacity=".55"/><path d="M74 26 L566 26 Q608 26 610 68 L610 84 Q420 52 74 44 Z" fill="#fff" opacity=".35"/><path d="M32 90 Q34 40 84 28 L96 28 Q56 60 54 470 Q40 430 32 380 Z" fill="#fff" opacity=".20"/><path d="M608 90 Q606 40 556 28 L544 28 Q584 60 586 470 Q600 430 608 380 Z" fill="#000" opacity=".13"/><path d="M60 506 L580 506 Q610 506 610 462 L610 448 Q320 488 30 448 L30 462 Q30 506 60 506 Z" fill="#000" opacity=".12"/><rect x="54" y="46" width="532" height="416" rx="34" fill="url(#tv-bezel)"/><rect x="54" y="46" width="532" height="416" rx="34" fill="none" stroke="#8b887f" stroke-width="2" opacity=".6"/><path d="M88 48 L552 48 Q584 48 586 80 L586 92 Q320 66 54 92 L54 80 Q54 48 88 48 Z" fill="#000" opacity=".10"/><path d="M88 460 L552 460 Q586 460 586 428 L586 416 Q320 444 54 416 L54 428 Q54 460 88 460 Z" fill="#fff" opacity=".16"/><rect x="68" y="58" width="504" height="392" rx="32" fill="#26282a"/><rect x="68" y="58" width="504" height="392" rx="32" fill="none" stroke="#55534d" stroke-width="2"/><g fill="#8f8c83"><rect x="84" y="476" width="54" height="4" rx="2"/><rect x="84" y="485" width="54" height="4" rx="2"/><rect x="84" y="494" width="38" height="4" rx="2"/></g><circle cx="320" cy="486" r="5" fill="#a8a59c"/><circle cx="318.5" cy="484.5" r="1.8" fill="#e9e6dd"/><g><rect x="448" y="478" width="26" height="13" rx="6.5" fill="#b5b2a9" stroke="#84817a"/><rect x="482" y="478" width="26" height="13" rx="6.5" fill="#b5b2a9" stroke="#84817a"/><rect x="516" y="478" width="26" height="13" rx="6.5" fill="#a9a69d" stroke="#7c7971"/><rect x="450" y="479.5" width="22" height="4" rx="2" fill="#fff" opacity=".35"/><rect x="484" y="479.5" width="22" height="4" rx="2" fill="#fff" opacity=".35"/><rect x="518" y="479.5" width="22" height="4" rx="2" fill="#fff" opacity=".3"/></g><circle cx="558" cy="484.5" r="4" fill="#2ee6c8"/><circle cx="558" cy="484.5" r="8" fill="#2ee6c8" opacity=".18"/></g></svg><div class="screen"><div class="dark"></div><div class="ink"><svg class="smiley" viewBox="0 0 13 9" aria-hidden="true" shape-rendering="crispEdges"><g fill="#fff"><rect x="2" y="0" width="2" height="2"/><rect x="9" y="0" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="2" y="6" width="2" height="2"/><rect x="4" y="7" width="5" height="2"/><rect x="9" y="6" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/></g></svg><span aria-hidden="true"><span class="star" style="left:7%;top:12%;font-size:5cqw;--d:2.4s;--delay:0s">*</span><span class="star" style="left:17%;top:30%;font-size:3.6cqw;--d:3.1s;--delay:.7s">*</span><span class="star" style="left:88%;top:16%;font-size:4.4cqw;--d:2.8s;--delay:1.2s">*</span><span class="star" style="left:80%;top:38%;font-size:3.2cqw;--d:3.4s;--delay:.3s">*</span><span class="star" style="left:10%;top:62%;font-size:3.4cqw;--d:2.9s;--delay:1.6s">*</span><span class="star" style="left:91%;top:66%;font-size:4.8cqw;--d:2.5s;--delay:.9s">*</span><span class="star" style="left:26%;top:86%;font-size:3.8cqw;--d:3.2s;--delay:2s">*</span><span class="star" style="left:68%;top:88%;font-size:3.2cqw;--d:2.7s;--delay:1.4s">*</span><span class="star" style="left:46%;top:9%;font-size:3cqw;--d:3.6s;--delay:.5s">*</span><span class="star" style="left:93%;top:86%;font-size:3.4cqw;--d:3s;--delay:2.3s">*</span></span><p class="sr" id="tvread"></p><p class="type" id="type" aria-hidden="true"><span id="typed"></span><span class="hold"><span class="cursor"></span><span id="ahead"></span></span></p><button class="tip" id="intro-sound" type="button" aria-pressed="false" hidden>Intro sound</button><button class="tip" id="tip"></button></div><div class="glass"></div></div></div></div>
 <script>
 // ---- What the old computer types before the walk begins. Each block is one screenful; lines wrap by themselves. *Stars* make a line glow. ----
 const TYPED = [
@@ -123,17 +126,88 @@ Merry Christmas, my favourite person. 🎄`,
   if (location.hash || window.__test) return;
   const $ = i => document.getElementById(i), tv = $('tv'),  calm = matchMedia('(prefers-reduced-motion:reduce)').matches, gate = $('gate'), touch = matchMedia('(pointer:coarse)').matches;
   tv.hidden = false; document.body.classList.add('tv'); gate.inert = true; window.__tv = 1; $('tvread').textContent = TYPED.join(' ').replace(/\*/g, ''); let page = 0, i = 0, text = [], glow = false, timer = 0, state = 'typing', keyed = false;
+  const audioButton = $('intro-sound');
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  let introAudio, introGain, staticNoise, introEnabled = false, lastTick = 0;
+  const introEffect = (kind) => {
+    if (!introEnabled || document.hidden || introAudio.state !== 'running') return;
+    const now = introAudio.currentTime, transition = kind === 'transition';
+    if (!transition && now - lastTick < .075) return;
+    lastTick = now;
+    const source = introAudio.createBufferSource(), filter = introAudio.createBiquadFilter(), envelope = introAudio.createGain();
+    const length = transition ? 1.45 : .036;
+    source.buffer = staticNoise;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(transition ? 250 : 850 + Math.random() * 500, now);
+    if (transition) filter.frequency.exponentialRampToValueAtTime(1350, now + length * .7);
+    envelope.gain.setValueAtTime(.0001, now);
+    envelope.gain.exponentialRampToValueAtTime(transition ? .105 : .065, now + (transition ? .22 : .003));
+    envelope.gain.exponentialRampToValueAtTime(.0001, now + length);
+    source.connect(filter).connect(envelope).connect(introGain);
+    source.start(now, transition ? 0 : Math.random(), length);
+  };
+  audioButton.hidden = !Audio;
+  audioButton.onclick = async event => {
+    event.stopPropagation();
+    if (introEnabled) {
+      introEnabled = false;
+      introGain.gain.setTargetAtTime(0, introAudio.currentTime, .02);
+      audioButton.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    audioButton.disabled = true;
+    try {
+      if (!introAudio) {
+        introAudio = new Audio();
+        introGain = introAudio.createGain();
+        introGain.gain.value = 0;
+        introGain.connect(introAudio.destination);
+        staticNoise = introAudio.createBuffer(1, introAudio.sampleRate * 2, introAudio.sampleRate);
+        const data = staticNoise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const hum = introAudio.createBufferSource(), low = introAudio.createBiquadFilter(), level = introAudio.createGain();
+        hum.buffer = staticNoise;
+        hum.loop = true;
+        low.type = 'lowpass';
+        low.frequency.value = 160;
+        level.gain.value = .06;
+        hum.connect(low).connect(level).connect(introGain);
+        hum.start();
+      }
+      await introAudio.resume();
+      if (state === 'done') return;
+      introEnabled = true;
+      audioButton.setAttribute('aria-pressed', 'true');
+      introGain.gain.setTargetAtTime(.8, introAudio.currentTime, .06);
+    } catch {
+      audioButton.hidden = true;
+    } finally {
+      audioButton.disabled = false;
+    }
+  };
+  const respectVisibility = () => {
+    if (!introEnabled) return;
+    introGain.gain.setTargetAtTime(document.hidden ? 0 : .8, introAudio.currentTime, .03);
+  };
+  document.addEventListener('visibilitychange', respectVisibility);
+  const closeIntroSound = () => {
+    document.removeEventListener('visibilitychange', respectVisibility);
+    introEnabled = false;
+    if (!introAudio || introAudio.state === 'closed') return;
+    introGain.gain.setTargetAtTime(0, introAudio.currentTime, .04);
+    setTimeout(() => introAudio.close().catch(() => {}), 180);
+  };
   const tip = t => { $('tip').textContent = t; $('tip').classList.toggle('on', !!t); }, later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
   const out = $('typed'), put = c => { if (c === '*') { glow = !glow; if (glow) out.append(document.createElement('b')); return; } (glow ? out.lastElementChild : out).append(c); };
   const turn = () => { state = 'typing'; out.textContent = ''; i = 0; glow = false; text = [...TYPED[page]]; $('type').style.opacity = 1; if (calm) typed(); else later(step, page ? 250 : 900); };
   // the rest of the word is already laid out, unseen, so nothing jumps to the next line half typed
-  const step = () => { while (text[i] === '*') put(text[i++]); if (i >= text.length) return typed(); const c = text[i++]; put(c); if (c === ' ' || c === '\n' || i === 1) { let e = i; while (e < text.length && !/[\s*]/.test(text[e])) e++; $('ahead').textContent = text.slice(i, e).join(''); } else $('ahead').textContent = $('ahead').textContent.slice(c.length); later(step, c === ',' ? 170 : /[.:]/.test(c) ? 380 : c === '\n' ? 200 : 36); };
+  const step = () => { while (text[i] === '*') put(text[i++]); if (i >= text.length) return typed(); const c = text[i++]; put(c); if (/[^\s]/.test(c)) introEffect('key'); if (c === ' ' || c === '\n' || i === 1) { let e = i; while (e < text.length && !/[\s*]/.test(text[e])) e++; $('ahead').textContent = text.slice(i, e).join(''); } else $('ahead').textContent = $('ahead').textContent.slice(c.length); later(step, c === ',' ? 170 : /[.:]/.test(c) ? 380 : c === '\n' ? 200 : 36); };
   const typed = () => { state = 'typed'; $('ahead').textContent = ''; while (i < text.length) put(text[i++]); later(next, calm ? 5200 : page === TYPED.length - 1 ? 2600 : 1500 + text.length * 5); };
   const next = () => { if (page === TYPED.length - 1) return ready(); page++; state = 'turning'; $('type').style.opacity = 0; later(turn, calm ? 50 : 380); };
   const ready = () => { state = 'waiting'; if (window.__failed) return done(); if (!window.__ready) { tip('Lighting the lanterns…'); return later(ready, 200); } go(); };
-  const done = () => { state = 'done'; clearTimeout(timer); window.__tv = 0; tv.remove(); document.body.classList.remove('tv'); gate.inert = false; removeEventListener('keydown', key); if (window.__ready && keyed) $('go').focus({preventScroll: true}); };
+  const done = () => { state = 'done'; closeIntroSound(); clearTimeout(timer); window.__tv = 0; tv.remove(); document.body.classList.remove('tv'); gate.inert = false; removeEventListener('keydown', key); if (window.__ready && keyed) $('go').focus({preventScroll: true}); };
   // the picture comes on in the glass, then we go through it
-  const go = async () => { state = 'going'; tip(''); window.__tv = 2; tv.style.cursor = 'default';
+  const go = async () => { state = 'going'; tip(''); audioButton.hidden = true; introEffect('transition'); window.__tv = 2; tv.style.cursor = 'default';
     if (calm) { await tv.animate([{opacity: 1}, {opacity: 0}], {duration: 900, fill: 'forwards'}).finished; return done(); }
     const q = s => tv.querySelector(s), m = q('.monitor'); q('.ink').style.opacity = 0; await new Promise(f => setTimeout(f, 750));
     await q('.dark').animate([{opacity: 1}, {opacity: .55, offset: .10}, {opacity: .92, offset: .17}, {opacity: .35, offset: .34}, {opacity: .5, offset: .42}, {opacity: 0}], {duration: 1500, fill: 'forwards'}).finished; await new Promise(f => setTimeout(f, 900));
@@ -141,13 +215,13 @@ Merry Christmas, my favourite person. 🎄`,
     q('.glass').animate([{opacity: 1}, {opacity: 1, offset: .45}, {opacity: 0}], {duration: 3000, fill: 'forwards'});
     const X = innerWidth / 2 - a.left - ox, Y = innerHeight / 2 - a.top - oy, N = 24, ease = t => t * t * (3 - 2 * t), F = Array.from({length: N + 1}, (_, n) => { const e = ease(n / N), s = Math.pow(k, e), t = k > 1.001 ? (s - 1) / (k - 1) : e; return {transform: `translate(${X * t}px,${Y * t}px) scale(${s})`}; });
     await m.animate(F, {duration: 3000, fill: 'forwards'}).finished; done(); };
-  const skip = () => { if (state === 'typing') { clearTimeout(timer); typed(); } else if (state === 'typed') { clearTimeout(timer); next(); } }, all = () => { if (state === 'going' || state === 'waiting' || state === 'done') return; clearTimeout(timer); page = TYPED.length - 1; ready(); }, key = e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return; e.preventDefault(); e.stopPropagation(); keyed = true; if (e.repeat) return; e.key === 'Escape' ? all() : skip(); };
+  const skip = () => { if (state === 'typing') { clearTimeout(timer); typed(); } else if (state === 'typed') { clearTimeout(timer); next(); } }, all = () => { if (state === 'going' || state === 'waiting' || state === 'done') return; clearTimeout(timer); page = TYPED.length - 1; ready(); }, key = e => { if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || e.key === 'Shift' || (e.target === audioButton && (e.key === 'Enter' || e.key === ' '))) return; e.preventDefault(); e.stopPropagation(); keyed = true; if (e.repeat) return; e.key === 'Escape' ? all() : skip(); };
   tv.addEventListener('click', skip); $('tip').onclick = e => { e.stopPropagation(); all(); }; addEventListener('keydown', key);
   turn(); setTimeout(() => { if (!/going|waiting|done/.test(state)) tip('Skip'); }, 3000);
 })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');addEventListener('error',e=>{if(!window.__ready){window.__failed=1;document.getElementById('msg').textContent='This walk needs 3D graphics (WebGL 2), which this browser could not start. Try Chrome or Safari on another device.'}},true)</script>
-<script type="module" src="walk.js"></script>
+<script type="module" src="walk.js?v=2"></script>
 </body>
 </html>

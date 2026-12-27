@@ -425,6 +425,7 @@ const auto = dt => { tourT = (tourT + dt) % 35; let i = 0; while (i < PATH.lengt
 let tick = 0; const gaze = {k: -1, t: 0, seen: {}}, HOMEDOOR = new THREE.Vector3(0, 1.15, 2.15), vD = new THREE.Vector3;
 const move = dt => {
   T.value += dt; const t = T.value;
+  const startX = S.x, startZ = S.z, startPlace = place;
   if (flying() && place.name === 'cabin' && $('menu').hidden) fly1(dt);
   if (seat) { S.vx = S.vz = 0; seat.t += dt; if (seat.free && (seat.idle += dt) > 4 && (ride.said < 4 || lit >= 0)) seat.free = 0; if (!flying()) travel(dt); if (hypot(joy.x, joy.y) > .5 && (ride.said > 3 || !flying())) stand(); else if (!seat.free && !flying()) { const k = 1 - exp(-dt * 1.3); S.yaw += (PI / 2 - S.yaw) * k; S.pitch += (-.03 - S.pitch) * k; } else if (!seat.free) { const k = 1 - exp(-dt * .9), F = out.fly.S; S.yaw += ((seat.t > 1.2 ? (W > H ? 1.56 : 1.76) : 2.2) - S.yaw) * k; S.pitch += ((lit >= 0 ? .03 : F.s < 440 ? 0 : F.s < 760 ? -.13 : F.s < 330 + out.fly.lap ? .10 : -.10) - S.pitch) * k * .7; } } else if (tour && !still && S.auto !== false) { if (place.name === 'cabin') auto(dt); } else if (!paused() && !holding()) {
     if (steer) { const [x, z] = steer.pts[0], d = hypot(x - S.x, z - S.z), y = Math.atan2(x - S.x, z - S.z), e = Math.atan2(sin(y - S.yaw), cos(y - S.yaw)); S.yaw += e * (1 - exp(-dt * 2.6)); S.pitch += (-.02 + (S.y > .3 && S.y < 6.9 ? .14 : 0) - S.pitch) * (1 - exp(-dt * 2)); const v = steer.speed; S.vx += (sin(y) * v - S.vx) * (1 - exp(-dt * 5)); S.vz += (cos(y) * v - S.vz) * (1 - exp(-dt * 5)); S.x += S.vx * dt; S.z += S.vz * dt; if (d < .35) { steer.pts.shift(); if (!steer.pts.length) { const q = steer; steer = null; q.done(); } } }
@@ -434,7 +435,13 @@ const move = dt => {
     const nx = S.x + S.vx * dt, nz = S.z + S.vz * dt; if (inside(nx, nz)) { S.x = nx; S.z = nz; } else if (inside(S.x, nz)) { S.z = nz; S.vx *= .5; } else if (inside(nx, S.z)) { S.x = nx; S.vz *= .5; } else S.vx = S.vz = 0;
     }
   }
-  const v = hypot(S.vx, S.vz), was = S.step; S.step += min(v, 1.25 + (v - 1.25) * .42) * dt * 1.42; S.y += (place.floorY(S.x, S.z) - S.y) * (1 - exp(-dt * 12)); S.amp += ((still ? 0 : clamp(v / 1.25, 0, 1.3)) - S.amp) * (1 - exp(-dt * 6)); if (Math.floor(was * 1) !== Math.floor(S.step) && v > .25) foot();
+  const distance = hypot(S.x - startX, S.z - startZ);
+  const v = place === startPlace && !seat && distance <= (place.run + .5) * dt ? distance / dt : 0;
+  const previousStep = Math.floor(S.step);
+  S.step += min(v, 1.25 + (v - 1.25) * .42, 2.7) * dt * 1.42;
+  S.y += (place.floorY(S.x, S.z) - S.y) * (1 - exp(-dt * 12));
+  S.amp += ((still ? 0 : clamp(v / 1.25, 0, 1.3)) - S.amp) * (1 - exp(-dt * 6));
+  if (S.on && !paused() && !holding() && v > .25 && previousStep !== Math.floor(S.step)) foot(v);
   // the body turns first; a camera clipped to the chest trails, overshoots, settles
   const spring = (c, w, g) => { const k = 320, d = 31; S[w] += ((g - S[c]) * k - S[w] * d) * dt; S[c] += S[w] * dt; }; const o = S.cy, op = S.cp; for (let i = 0; i < 3; i++) { const q = dt; dt = q / 3; spring('cy', 'wy', S.yaw); spring('cp', 'wp', S.pitch); dt = q; }
   const ph = S.step * PI, A = S.amp, q = still ? 0 : 1, fall = abs(sin(ph)); // one step = half a cycle
@@ -485,13 +492,53 @@ const music = () => { if (!ac || document.hidden) return; const now = ac.current
 let engine = null; const crackle = () => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + Math.random() * .1; s.buffer = nb; s.playbackRate.value = 3 + Math.random() * 3; f.type = 'highpass'; f.frequency.value = 900 + Math.random() * 2200; g.gain.setValueAtTime(.05 + Math.random() ** 3 * .30, t); g.gain.exponentialRampToValueAtTime(.0004, t + .012 + Math.random() * .05); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 2, .1); };
 const sound = () => { try { ac = new (window.AudioContext || webkitAudioContext)(); master = ac.createGain(); const cp = ac.createDynamicsCompressor(); master.connect(cp).connect(ac.destination); nb = noiseBuf(); band = ac.createGain(); band.connect(master); hall2 = ac.createGain(); hall = ac.createConvolver(); { const b = ac.createBuffer(2, ac.sampleRate * 3.2, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } hall.buffer = b; const g = ac.createGain(); g.gain.value = .55; hall.connect(g).connect(master); hall2.connect(hall); }
   { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), s2 = ac.createBufferSource(), f2 = ac.createBiquadFilter(), g2 = ac.createGain(); s.buffer = s2.buffer = nb; s.loop = s2.loop = true; f.type = 'lowpass'; f.frequency.value = 90; f2.type = 'bandpass'; f2.frequency.value = 300; f2.Q.value = .6; g.gain.value = g2.gain.value = 0; s.connect(f).connect(g).connect(master); s2.connect(f2).connect(g2).connect(master); s.start(); s2.start(0, 1.3); engine = F => { const t = ac.currentTime, run = F ? min(1, F.t / 5) : 0, sp = F ? min(1, F.v / 26) : 0, up = F ? F.up : 0; g.gain.setTargetAtTime(F ? (.25 * run + .95 * sp) * (1 - .62 * up) : 0, t, .3); g2.gain.setTargetAtTime(F ? (.05 * run + .30 * sp) * (1 - .55 * up) : 0, t, .3); f.frequency.setTargetAtTime(80 + 120 * sp, t, .4); f2.frequency.setTargetAtTime(240 + 420 * sp, t, .5); }; }
-  const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(.07, ac.currentTime + 2.5); s.connect(f).connect(g).connect(master); s.start(); setInterval(music, 500); } catch { ac = null; } };
+  const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(.07, ac.currentTime + 2.5); s.connect(f).connect(g).connect(master); s.start(); setInterval(music, 500); wake(); } catch { ac = null; } };
 const boom = (vol = 1) => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + .25 + Math.random() * .4; s.buffer = nb; f.type = 'lowpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(70, t + .7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.20 * vol, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .9); s.connect(f).connect(g); g.connect(master); g.connect(hall); s.start(t, Math.random() * 2, 1); };
-const wake = () => { if (ac && ac.state !== 'running') ac.resume().catch(() => {}); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake); document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : wake(); });
+const wake = () => { if (ac && !document.hidden && ac.state !== 'running') ac.resume().catch(() => {}); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake); document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend().catch(() => {}) : wake(); });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); freeMouse(); $('lost').hidden = false; }); $('reload').onclick = () => location.reload();
-const foot = () => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = nb; f.type = 'bandpass'; f.frequency.value = 170 + Math.random() * 90; f.Q.value = .8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + .17); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 2, .2); };
+const arrival = () => {
+  if (!ac) return;
+  const source = ac.createBufferSource(), filter = ac.createBiquadFilter(), envelope = ac.createGain();
+  const t = ac.currentTime;
+  source.buffer = nb;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(680, t);
+  filter.frequency.exponentialRampToValueAtTime(220, t + .5);
+  envelope.gain.setValueAtTime(.0001, t);
+  envelope.gain.exponentialRampToValueAtTime(.18, t + .09);
+  envelope.gain.exponentialRampToValueAtTime(.0001, t + .65);
+  source.connect(filter).connect(envelope).connect(master);
+  source.start(t, .5, .65);
+};
+const STEP_SURFACE = {
+  out: {body: 135, texture: 1250, thump: .38, scuff: .24, tail: .17},
+  cabin: {body: 115, texture: 680, thump: .30, scuff: .12, tail: .14},
+  home: {body: 175, texture: 1050, thump: .35, scuff: .13, tail: .16}
+};
+const foot = speed => {
+  if (!ac || ac.state !== 'running' || quiet || document.hidden) return;
+  const surface = STEP_SURFACE[place.name], t = ac.currentTime;
+  const strength = (.72 + .28 * clamp(speed / place.speed, 0, 1.4)) * (.87 + Math.random() * .26);
+  const pitch = .88 + Math.random() * .24;
+  const hit = (frequency, gain, attack, tail, rate) => {
+    const source = ac.createBufferSource(), filter = ac.createBiquadFilter(), envelope = ac.createGain();
+    source.buffer = nb;
+    source.playbackRate.value = rate;
+    filter.type = 'bandpass';
+    filter.frequency.value = frequency * pitch;
+    filter.Q.value = .7;
+    envelope.gain.setValueAtTime(.0001, t);
+    envelope.gain.exponentialRampToValueAtTime(gain * strength, t + attack);
+    envelope.gain.exponentialRampToValueAtTime(.0001, t + tail);
+    source.connect(filter).connect(envelope).connect(master);
+    source.start(t, Math.random() * 2);
+    source.stop(t + tail);
+  };
+  hit(surface.body, surface.thump, .008, surface.tail, 1.15);
+  hit(surface.texture, surface.scuff, .012, surface.tail * .78, 3);
+};
 
-$('go').onclick = () => { S.on = true; $('gate').classList.add('off'); $('gate').inert = true; $('open').hidden = false; canvas.focus({preventScroll: true}); sound(); tour = false; if (!coarse) try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} if (place.name === 'cabin') { S.yaw %= 2 * PI; S.cy = S.yaw; S.wy = 0; if (!inside(S.x, S.z)) { S.x = 1.5; S.z = -7.75; } } setTimeout(() => say(place.name === 'cabin' ? 'Six gifts are hidden in this cabin. Look for blue boxes with a gold ribbon.' : 'Follow the red carpet to the plane.', 7), 1200); };
+$('go').onclick = () => { S.on = true; $('gate').classList.add('off'); $('gate').inert = true; $('open').hidden = false; canvas.focus({preventScroll: true}); sound(); arrival(); tour = false; if (!coarse) try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} if (place.name === 'cabin') { S.yaw %= 2 * PI; S.cy = S.yaw; S.wy = 0; if (!inside(S.x, S.z)) { S.x = 1.5; S.z = -7.75; } } setTimeout(() => say(place.name === 'cabin' ? 'Six gifts are hidden in this cabin. Look for blue boxes with a gold ribbon.' : 'Follow the red carpet to the plane.', 7), 1200); };
 let last = 0, slow = 16, n = 0;
 let was = null, good = 0, ups = 0; let warm = 0; const frame = now => { requestAnimationFrame(frame); if (window.__tv === 1 && ++warm > 4) { last = now; return; } const dt = min(.05, (now - last) / 1000 || .016); if (place !== was) { was = place; n = -90; slow = 16; good = 0; }
   if (last && !document.hidden && now - last < 400 && ++n > 0) { slow = slow * .95 + (now - last) * .05; good = slow < 17.6 ? good + 1 : 0;
