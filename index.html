@@ -61,11 +61,11 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 <div id="stick" hidden><i></i></div>
 <button id="open" hidden>Menu</button>
 <section id="card" inert aria-live="polite"><p id="line"></p><h2 id="month" class="big"></h2><p id="words"></p><p id="turn">Drag to turn it round</p><button id="keep">Keep it <kbd>E</kbd></button></section>
-<section id="fin" inert aria-live="polite"><h2 class="big" id="fin1"></h2><p id="fin2"></p><p id="fin3"></p><nav><button id="show">See the fireworks</button><button id="song2">Play our song</button><button id="stay">Stay in the cabin</button></nav></section>
+<section id="fin" inert aria-live="polite"><h2 class="big" id="fin1"></h2><p id="fin2"></p><p id="fin3"></p><nav><button id="show">See the fireworks</button><button id="song2">Play our songs</button><button id="stay">Stay in the cabin</button></nav></section>
 <button id="up" inert>Stand up <kbd>E</kbd></button><button id="away" inert>Fold it away <kbd>E</kbd></button><p id="ltext"></p>
 <div id="fade"></div>
 <div id="lost" role="alert" hidden><span>The picture stopped, but nothing is broken.</span><button id="reload">Open it again</button></div>
-<nav id="menu" hidden aria-label="Menu"><p id="found"></p><button id="resume">Continue</button><button id="sit">Sit by the window</button><button id="hint">Give me a hint</button><button id="place"></button><button id="song">Play our song</button><button id="sound">Turn sound off</button><small class="keys">W A S D or arrow keys to walk, mouse to look, Shift to go faster, click or press E to open a gift.</small></nav>
+<nav id="menu" hidden aria-label="Menu"><p id="found"></p><button id="resume">Continue</button><button id="sit">Sit by the window</button><button id="hint">Give me a hint</button><button id="place"></button><button id="song">Play our songs</button><button id="sound">Turn sound off</button><small class="keys">W A S D or arrow keys to walk, mouse to look, Shift to go faster, click or press E to open a gift.</small></nav>
 <main id="gate" aria-label="The start of the lantern path" inert>
   <div class="letter-glow" aria-hidden="true"></div>
   <article class="letter">
@@ -90,7 +90,7 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 <script>if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');</script>
 <script type="module">
   import {openingFailed} from './opening.js?v=3';
-  import('./walk.js?v=6').catch(error => {
+  import('./walk.js?v=7').catch(error => {
     console.error(error);
     window.__failed = 1;
     openingFailed('The walk could not start. Reload to try again, or try a browser with WebGL 2.');

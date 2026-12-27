@@ -19,8 +19,7 @@ Six months went by so quickly. I would do every one of those days again.
 
 There is a seat by the window with your name on it. Come and sit next to me.`;
 const SIGNED = 'Krish';
-const VINYL_PLAYLIST = 'https://open.spotify.com/playlist/2t9cZDK2hPEJ4Se8GZmGif';
-const VINYL_DURATION_MS = (8 * 60 + 8) * 1000;
+const VINYL_AUDIO = new URL('./audio/our-songs.mp3', import.meta.url).href;
 // what the windows look out on, from the front of the cabin to the back
 const PLACES_TO_GO = [['paris', 'Paris, one day soon.'], ['venice', 'Venice, just the two of us.'], ['rome', 'Rome, for the food and the long walks.'], ['amsterdam', 'Amsterdam, on two bicycles.'], ['santorini', 'Santorini, for the sunsets.'], ['alps', 'The Alps, one warm blanket between us.']];
 // six gifts hidden in the cabin. She can find them in any order; the months always come in order.
@@ -370,8 +369,33 @@ const takeOff = async () => {
 const finale = () => { freeMouse(); document.body.classList.toggle('fly', flying()); $('stay').textContent = flying() ? 'Keep flying' : 'Stay in the cabin'; $('fin').classList.add('on'); $('fin').inert = false; document.body.classList.add('hold'); letGo(); swell(); };
 const ride = {said: 0, up: 0}, fly1 = dt => { const F = out.fly.S; out.fly.step(dt); out.update(dt); if ((ride.f = (ride.f || 0) + 1) % 6 === 0) moonTurn(false); if (engine) engine(F); if (F.s > 118 && ride.said < 1) { ride.said = 1; swell(); } if (F.up > .55) ride.up += dt; if (F.s > 478 && ride.said < 2) { ride.said = 2; if (seat) say('Look down. That is our village.', 6); } if (F.s > 790 && ride.said < 3) { ride.said = 3; if (seat) say('And now look up.', 5); } if (F.s > 455 + out.fly.lap && ride.said < 4 && !paused() && !boarding) { ride.said = 4; hush(); finale(); }
   if (lit >= 0 && !still) { const k = lit / .75 | 0; lit += dt; if ((lit / .75 | 0) !== k && k % 26 < 22) boom(.45); } };
-// ---- The song: her own player opens it, and our music steps aside ----
-let duck = 0; const playSong = () => { freeMouse(); const a = document.createElement('a'); a.href = VINYL_PLAYLIST; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); duck = Date.now() + VINYL_DURATION_MS; if (!ending()) say('Our two songs are opening in Spotify.', 6); };
+// ---- The vinyl plays both songs as one continuous recording ----
+const vinyl = new Audio();
+vinyl.preload = 'none';
+vinyl.src = VINYL_AUDIO;
+let vinylPlaying = false;
+const vinylLabel = () => vinylPlaying ? 'Pause our songs' : vinyl.currentTime > 0 && !vinyl.ended ? 'Resume our songs' : 'Play our songs';
+const syncVinyl = () => {
+  vinylPlaying = !vinyl.paused && !vinyl.ended && !vinyl.error;
+  for (const id of ['song', 'song2']) $(id).textContent = vinylLabel();
+  updateMusicLevel();
+};
+for (const event of ['playing', 'pause', 'ended', 'error']) vinyl.addEventListener(event, syncVinyl);
+const playSong = () => {
+  if (!vinyl.paused) {
+    vinyl.pause();
+    return;
+  }
+  if (vinyl.error) vinyl.load();
+  if (vinyl.ended) vinyl.currentTime = 0;
+  vinyl.play().catch(error => {
+    syncVinyl();
+    if (error.name === 'AbortError') return;
+    const message = 'Tap to try our songs again';
+    $('song').textContent = $('song2').textContent = message;
+    if (!ending()) say('The record couldn’t start. Try it again.', 6);
+  });
+};
 // ---- The letter ----
 const readLetter = () => { const l = home.letter; if (!l || l.t >= 0) return; l.t = 0; l.out = -1; l.rx = l.ry = 0; letGo(); S.vx = S.vz = 0; hush(); mark(null); l.grp.visible = true; layer(l.grp, 2); document.body.classList.add('hold'); wasLocked = document.pointerLockElement === canvas; if (wasLocked) freeMouse(); bell([523.25, 783.99]); };
 const foldLetter = () => { const l = home.letter; if (!reading() || l.out >= 0 || l.t < 1.6) return; l.out = 0; $('away').classList.remove('on'); $('away').inert = true; canvas.focus({preventScroll: true}); if (wasLocked) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };
@@ -463,8 +487,8 @@ const move = dt => {
     if (free && !seat && world.gifts.some(g => !g.found) && (idle += dt) > 55) { idle = 0; hint(); }
     if (rain >= 0) { rain += dt; world.rain(rain); }
   } else if (place.name === 'home') {
-    HOME.flick.value = still ? 0 : .16 * (sin(t * 7.3) * .4 + sin(t * 13.7 + 1) * .35 + sin(t * 23.1 + 2) * .25) * (.6 + .4 * sin(t * 1.3)); if (Date.now() < duck && !still) home.disc.rotation.y -= dt * 3.4; if (home.fire && !still) { const f = 1 + HOME.flick.value * 1.6; home.fire.intensity = 15 * f; if (home.boards) home.boards.visible = tier < 2; if (tier < 1 && !coarse && (home.n = (home.n || 0) + 1) % 3 === 0) { home.fire.position.set(.035 * sin(t * 9.1) + .02 * sin(t * 17.3), .46 + .04 * sin(t * 12.7), -2.02); renderer.shadowMap.needsUpdate = true; } } if (S.on && !paused() && Math.random() < dt * 5) crackle();
-    let bd = 9; for (const [p, r, label, act] of [[home.letter.p, 1.75, 'Read', readLetter], [home.discP, 1.7, 'Play our song', playSong], [HOMEDOOR, 1.5, 'Go back out', () => goTo('out')]]) { const dx = p.x - S.x, dz = p.z - S.z, d = hypot(dx, dz), front = (dx * sy + dz * cy) / d; if (d < r && front > .72 && d < bd) { bd = d; near = {p, act, label}; } }
+    HOME.flick.value = still ? 0 : .16 * (sin(t * 7.3) * .4 + sin(t * 13.7 + 1) * .35 + sin(t * 23.1 + 2) * .25) * (.6 + .4 * sin(t * 1.3)); if (vinylPlaying && !still) home.disc.rotation.y -= dt * 3.4; if (home.fire && !still) { const f = 1 + HOME.flick.value * 1.6; home.fire.intensity = 15 * f; if (home.boards) home.boards.visible = tier < 2; if (tier < 1 && !coarse && (home.n = (home.n || 0) + 1) % 3 === 0) { home.fire.position.set(.035 * sin(t * 9.1) + .02 * sin(t * 17.3), .46 + .04 * sin(t * 12.7), -2.02); renderer.shadowMap.needsUpdate = true; } } if (S.on && !paused() && Math.random() < dt * 5) crackle();
+    let bd = 9; for (const [p, r, label, act] of [[home.letter.p, 1.75, 'Read', readLetter], [home.discP, 1.7, vinylLabel(), playSong], [HOMEDOOR, 1.5, 'Go back out', () => goTo('out')]]) { const dx = p.x - S.x, dz = p.z - S.z, d = hypot(dx, dz), front = (dx * sy + dz * cy) / d; if (d < r && front > .72 && d < bd) { bd = d; near = {p, act, label}; } }
   } else if (S.on && !boarding) {
     { const p = out.door, dx = p.x - S.x, dz = p.z - S.z, d = hypot(dx, dz); if (d < 4.4 && (dx * sy + dz * cy) / d > .55) near = {p: vD.set(p.x, p.y + 1.15, p.z), act: visit, label: 'Go in'}; if (free && d < 34 && !home.told && S.z < 58) { home.told = 1; say('Someone left a door open. Follow the candles.', 6); } if (d < 60 && !roomReady && T.value > (home.retry || 0)) roomReady = loadRoom().catch(e => { console.error(e); roomReady = null; home.retry = T.value + 15; }); }
     if (S.z < 60 && /^Follow the red/.test($('say').textContent)) hush(); if (S.was) idle = 0; else if (free && (idle += dt) > 32) { idle = 0; say(S.z > 60 ? 'Follow the red carpet to the plane.' : 'The red carpet leads up the stairs and into the plane.', 7); } if (steer || S.y > .5) idle = 0;
@@ -477,7 +501,7 @@ const move = dt => {
   if (near) { const s = near.label || 'Open'; if (s !== mark.s) { mark.s = s; $('mark').querySelector('em').firstChild.textContent = s + ' '; $('mark').setAttribute('aria-label', s === 'Open' ? 'Open the gift' : s); } }
   mark(free && near && !$('fade').classList.contains('on') ? near.p : null);
 };
-// ---- Sound: air, steps, and a small music box in a large room. All synthesised, nothing sampled. ----
+// ---- Synthesised air, steps, and a small music box in a large room ----
 let ac, master, hall, hall2, nb, air, quiet = false;
 const noiseBuf = () => { const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; d[i] = l * 6; } return b; };
 const tone = (h, t, len, vol, type = 'sine', att = .008, wet = .6, to = master) => { const o = ac.createOscillator(), g = ac.createGain(), w = ac.createGain(); o.type = type; o.frequency.value = h; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0002, t + len); w.gain.value = wet; o.connect(g); g.connect(to); g.connect(w); w.connect(to === master ? hall : hall2); o.start(t); o.stop(t + len + .1); };
@@ -489,11 +513,16 @@ const TUNE = [[0, 16, 1], [1, 19, 1], [2, 24, 1.5], [3.5, 23, .5], [4, 21, 1], [
   [32, 21, 1], [33, 24, 1], [34, 28, 2], [36, 26, .5], [36.5, 24, .5], [37, 23, 1], [38, 19, 2], [40, 17, 1], [41, 21, 1], [42, 24, 2], [44, 23, .5], [44.5, 21, .5], [45, 19, 3], [48, 16, 1], [49, 19, 1], [50, 24, 1], [51, 28, 1], [52, 29, 1.5], [53.5, 28, .5], [54, 26, 2], [56, 24, .5], [56.5, 23, .5], [57, 21, 1], [58, 19, 1], [59, 23, 1], [60, 24, 4]];
 const BASS = [[0, 7, 12, 16], [-3, 4, 9, 12], [2, 9, 14, 17], [-5, 2, 11, 14], [0, 7, 12, 16], [2, 9, 14, 17], [-7, 0, 9, 12], [0, 7, 12, 16], [-3, 4, 12, 16], [4, 7, 11, 14], [-7, 0, 9, 12], [-5, 2, 11, 14], [0, 7, 12, 16], [-7, 0, 9, 14], [-5, 2, 7, 11], [0, 7, 12, 19]];
 const hz = n => 261.63 * 2 ** (n / 12), BEAT = .80, LOOP = 72; let beat0 = 0, next1 = 0, evs = null, band;
+const updateMusicLevel = () => {
+  if (!band) return;
+  const level = !S.on ? .34 : place?.name === 'home' ? .85 : 1;
+  band.gain.setTargetAtTime(vinylPlaying ? 0 : level, ac.currentTime, .35);
+  hall2.gain.setTargetAtTime(vinylPlaying ? 0 : 1, ac.currentTime, .35);
+};
 const music = () => {
   if (!ac || document.hidden) return;
   const now = ac.currentTime;
-  const level = !S.on ? .34 : place?.name === 'home' ? .85 : 1;
-  band.gain.setTargetAtTime(Date.now() < duck ? 0 : level, now, .65);
+  updateMusicLevel();
   if (!evs) { evs = []; for (const [b, n, l] of TUNE) evs.push([b, n, 0, l]); BASS.forEach((c, i) => c.forEach((n, k) => evs.push([i * 4 + k, n - 12, 1, 1]))); evs.sort((a, b) => a[0] - b[0]); beat0 = now + .45; next1 = 0; }
   while (next1 < evs.length) { const [b, n, low, l] = evs[next1], t = beat0 + b * BEAT; if (t > now + 1.6) return; if (t > now) { const j = Math.random() * .014; low ? box1(hz(n), t + j, .016 + Math.random() * .005, band) : box1(hz(n + 12), t + j, .036 + .006 * l + Math.random() * .008, band); if (low && !(b % 8)) tone(hz(n - 12), t, 7, .012, 'triangle', 1.4, .8, band); } next1++; } if (now > beat0 + (LOOP - 2) * BEAT) { beat0 = max(beat0 + LOOP * BEAT, now + .5); next1 = 0; } };
 let engine = null; const crackle = () => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + Math.random() * .1; s.buffer = nb; s.playbackRate.value = 3 + Math.random() * 3; f.type = 'highpass'; f.frequency.value = 900 + Math.random() * 2200; g.gain.setValueAtTime(.05 + Math.random() ** 3 * .30, t); g.gain.exponentialRampToValueAtTime(.0004, t + .012 + Math.random() * .05); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 2, .1); };
@@ -549,6 +578,7 @@ bindOpeningSound(({enabled, context}) => {
   quiet = !enabled;
   if (context && !ac) sound(context);
   if (ac) master.gain.setTargetAtTime(quiet ? 0 : 1, ac.currentTime, .12);
+  vinyl.muted = quiet;
   $('sound').textContent = quiet ? 'Turn sound on' : 'Turn sound off';
 });
 $('sound').hidden = !(window.AudioContext || window.webkitAudioContext);
