@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {buildOutside} from './outside.js';
 import {makeKeepsakes} from './keepsakes.js';
-import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js?v=2';
+import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js?v=3';
 
 // ---- Your words: change anything between the quotes ----
 const NAME = 'Anu';

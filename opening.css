@@ -38,6 +38,9 @@
 
 #gate.ready::after { opacity: 0; }
 #gate.off { opacity: 0; pointer-events: none; }
+body.tv #gate { opacity: 0; pointer-events: none; }
+#gate .letter { transition: opacity .8s ease; }
+body.tv #gate .letter { opacity: 0; }
 
 .letter {
   width: min(47vw, 560px);
@@ -78,20 +81,6 @@
   color: #ecddcc;
   margin-top: clamp(15px, 3vh, 27px);
   text-wrap: pretty;
-}
-
-#letter-sign {
-  margin-top: 18px;
-  font: italic 500 clamp(21px, 1.9vw, 26px)/1.15 var(--serif);
-  color: var(--letter-gold);
-}
-
-.letter-words.reveal #letter-title { animation: letter-appear .62s both; }
-.letter-words.reveal #letter-copy { animation: letter-appear .68s var(--letter-pause, .18s) both; }
-.letter-words.reveal #letter-sign { animation: letter-appear .62s calc(var(--letter-pause, .18s) + .35s) both; }
-@keyframes letter-appear {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .letter-actions {
@@ -182,5 +171,67 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .letter-glow, .letter-words.reveal #letter-title, .letter-words.reveal #letter-copy, .letter-words.reveal #letter-sign { animation: none; }
+  .letter-glow { animation: none; }
+}
+
+/* The CRT frame and optical layers are shared with the original introduction. */
+#tv{position:fixed;inset:0;z-index:20;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4vh 0 2vh;touch-action:manipulation}
+#tv .monitor{position:relative;flex:none;width:min(92vw,590px,calc((100dvh - 48px)*1.04));aspect-ratio:640/600;top:1.5vh;will-change:transform}
+#tv .monitor>svg{position:relative;display:block;width:100%;height:100%}
+#tv .blue,#tv .screen{position:absolute;left:12.1875%;top:11.333%;width:75.625%;height:62%;border-radius:5.4%/7%}
+#tv .blue{left:11.5%;top:10.6%;width:77%;height:63.5%;box-shadow:0 0 0 200vmax #00f}
+#tv .drop{position:absolute;left:4.6875%;top:4%;width:90.625%;height:80.33%;border-radius:7.6%/9.1%;box-shadow:0 28px 28px rgba(0,0,70,.35)}
+#tv .screen{overflow:hidden;container-type:inline-size}
+#tv .dark,#tv .glass,#tv .glass::before,#tv .glass::after{position:absolute;inset:0}
+#tv .dark{background:radial-gradient(120% 105% at 50% 42%,#191d20 0%,#0b0d0f 52%,#030404 100%)}
+#tv .glass{pointer-events:none;box-shadow:inset 0 0 0 2px #000d,inset 0 10px 28px #000b,inset 0 -14px 30px #000c,inset 14px 0 28px #0008,inset -14px 0 28px #0008;background:radial-gradient(105% 100% at 50% 48%,transparent 58%,#0008 100%);border-radius:inherit}
+#tv .glass::before{content:"";background:repeating-linear-gradient(to bottom,rgba(255,255,255,.045) 0,rgba(255,255,255,.045) 1px,transparent 1px,transparent 3px)}
+#tv .glass::after{content:"";inset:-20% -10%;background:linear-gradient(112deg,transparent 18%,rgba(210,230,255,.10) 30%,rgba(210,230,255,.20) 38%,rgba(210,230,255,.05) 47%,transparent 58%)}
+#tv .ink{position:absolute;inset:0;font-family:VT323,ui-monospace,"Courier New",monospace;transition:opacity .7s}
+#tv .smiley{position:absolute;top:5.5%;left:50%;transform:translateX(-50%);width:7.5cqw;height:auto;filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
+#tv .star{position:absolute;color:#fff;line-height:1;text-shadow:0 0 5px rgba(255,255,255,.55);animation:twinkle var(--d,2.6s) ease-in-out var(--delay,0s) infinite}
+@keyframes twinkle{0%,100%{opacity:.18}50%{opacity:.95}}
+#tv .type{position:absolute;left:9%;right:7%;top:18.5%;color:#f4f6f5;font-size:6cqw;font-weight:400;line-height:1.14;overflow-wrap:break-word;transition:opacity .35s;letter-spacing:.01em;text-shadow:0 0 6px rgba(220,255,245,.28);white-space:pre-wrap}
+#tv .type b{font-weight:400;color:#7ff5e0;text-shadow:0 0 9px rgba(46,230,200,.6)}#tv .hold{position:relative}#tv #ahead{opacity:0}
+#tv .cursor{position:absolute;left:.06em;top:.1em;width:.46em;height:.86em;background:#2ee6c8;box-shadow:0 0 8px rgba(46,230,200,.65);animation:blink 1.05s steps(1) infinite}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+
+#tv .monitor { width: min(97vw, 690px, calc((100dvh - 18px)*1.06)); }
+#tv .type { top: 17%; left: 8%; right: 8%; font-size: 5.65cqw; line-height: 1.12; }
+#tv .smiley { top: 5%; }
+#tv .tv-actions {
+  position: absolute;
+  inset: auto 6% 0;
+  display: flex;
+  gap: 5%;
+  align-items: center;
+  justify-content: flex-end;
+}
+#tv .tv-actions button {
+  padding: 0 3px;
+  min-height: 44px;
+  white-space: nowrap;
+  font: 400 clamp(13px, 4.3cqw, 24px)/1 VT323, ui-monospace, monospace;
+  color: #7ff5e0;
+  text-shadow: 0 0 8px #2ee6c85c;
+}
+#tv .tv-actions button:hover { color: #ddfff7; }
+#tv #tv-back { margin-right: auto; }
+#tv #tv-skip { color: #a7b8b6; }
+#tv #tv-status {
+  position: absolute;
+  bottom: 46px;
+  left: 8%;
+  right: 8%;
+  color: #f4f6f5;
+  font: 400 max(13px, 3.6cqw)/1.15 VT323, ui-monospace, monospace;
+}
+#tv .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#menu { overflow: auto; justify-content: safe center; }
+@media (max-width: 430px) {
+  #tv .monitor { width: min(108vw, calc((100dvh - 18px)*1.06)); }
+  #tv .type { font-size: 5.7cqw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tv .star { opacity: .75; }
 }
