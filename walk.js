@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {buildOutside} from './outside.js';
 import {makeKeepsakes} from './keepsakes.js';
-import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js?v=4';
+import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js?v=5';
 
 // ---- Your words: change anything between the quotes ----
 const NAME = 'Anu';
@@ -513,9 +513,14 @@ const TUNE = [[0, 16, 1], [1, 19, 1], [2, 24, 1.5], [3.5, 23, .5], [4, 21, 1], [
   [32, 21, 1], [33, 24, 1], [34, 28, 2], [36, 26, .5], [36.5, 24, .5], [37, 23, 1], [38, 19, 2], [40, 17, 1], [41, 21, 1], [42, 24, 2], [44, 23, .5], [44.5, 21, .5], [45, 19, 3], [48, 16, 1], [49, 19, 1], [50, 24, 1], [51, 28, 1], [52, 29, 1.5], [53.5, 28, .5], [54, 26, 2], [56, 24, .5], [56.5, 23, .5], [57, 21, 1], [58, 19, 1], [59, 23, 1], [60, 24, 4]];
 const BASS = [[0, 7, 12, 16], [-3, 4, 9, 12], [2, 9, 14, 17], [-5, 2, 11, 14], [0, 7, 12, 16], [2, 9, 14, 17], [-7, 0, 9, 12], [0, 7, 12, 16], [-3, 4, 12, 16], [4, 7, 11, 14], [-7, 0, 9, 12], [-5, 2, 11, 14], [0, 7, 12, 16], [-7, 0, 9, 14], [-5, 2, 7, 11], [0, 7, 12, 19]];
 const hz = n => 261.63 * 2 ** (n / 12), BEAT = .80, LOOP = 72; let beat0 = 0, next1 = 0, evs = null, band;
+const musicLevel = () => {
+  if (document.body.classList.contains('tv')) return .13;
+  if (!S.on) return .34;
+  return place?.name === 'home' ? .85 : 1;
+};
 const updateMusicLevel = () => {
   if (!band) return;
-  const level = !S.on ? .34 : place?.name === 'home' ? .85 : 1;
+  const level = musicLevel();
   band.gain.setTargetAtTime(vinylPlaying ? 0 : level, ac.currentTime, .35);
   hall2.gain.setTargetAtTime(vinylPlaying ? 0 : 1, ac.currentTime, .35);
 };
@@ -526,7 +531,7 @@ const music = () => {
   if (!evs) { evs = []; for (const [b, n, l] of TUNE) evs.push([b, n, 0, l]); BASS.forEach((c, i) => c.forEach((n, k) => evs.push([i * 4 + k, n - 12, 1, 1]))); evs.sort((a, b) => a[0] - b[0]); beat0 = now + .45; next1 = 0; }
   while (next1 < evs.length) { const [b, n, low, l] = evs[next1], t = beat0 + b * BEAT; if (t > now + 1.6) return; if (t > now) { const j = Math.random() * .014; low ? box1(hz(n), t + j, .016 + Math.random() * .005, band) : box1(hz(n + 12), t + j, .036 + .006 * l + Math.random() * .008, band); if (low && !(b % 8)) tone(hz(n - 12), t, 7, .012, 'triangle', 1.4, .8, band); } next1++; } if (now > beat0 + (LOOP - 2) * BEAT) { beat0 = max(beat0 + LOOP * BEAT, now + .5); next1 = 0; } };
 let engine = null; const crackle = () => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + Math.random() * .1; s.buffer = nb; s.playbackRate.value = 3 + Math.random() * 3; f.type = 'highpass'; f.frequency.value = 900 + Math.random() * 2200; g.gain.setValueAtTime(.05 + Math.random() ** 3 * .30, t); g.gain.exponentialRampToValueAtTime(.0004, t + .012 + Math.random() * .05); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 2, .1); };
-const sound = context => { try { ac = context; master = ac.createGain(); master.gain.value = quiet ? 0 : 1; const cp = ac.createDynamicsCompressor(); master.connect(cp).connect(ac.destination); nb = noiseBuf(); band = ac.createGain(); band.gain.value = S.on ? 1 : .34; band.connect(master); hall2 = ac.createGain(); hall = ac.createConvolver(); { const b = ac.createBuffer(2, ac.sampleRate * 3.2, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } hall.buffer = b; const g = ac.createGain(); g.gain.value = .55; hall.connect(g).connect(master); hall2.connect(hall); }
+const sound = context => { try { ac = context; master = ac.createGain(); master.gain.value = quiet ? 0 : 1; const cp = ac.createDynamicsCompressor(); master.connect(cp).connect(ac.destination); nb = noiseBuf(); band = ac.createGain(); band.gain.value = musicLevel(); band.connect(master); hall2 = ac.createGain(); hall = ac.createConvolver(); { const b = ac.createBuffer(2, ac.sampleRate * 3.2, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } hall.buffer = b; const g = ac.createGain(); g.gain.value = .55; hall.connect(g).connect(master); hall2.connect(hall); }
   { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), s2 = ac.createBufferSource(), f2 = ac.createBiquadFilter(), g2 = ac.createGain(); s.buffer = s2.buffer = nb; s.loop = s2.loop = true; f.type = 'lowpass'; f.frequency.value = 90; f2.type = 'bandpass'; f2.frequency.value = 300; f2.Q.value = .6; g.gain.value = g2.gain.value = 0; s.connect(f).connect(g).connect(master); s2.connect(f2).connect(g2).connect(master); s.start(); s2.start(0, 1.3); engine = F => { const t = ac.currentTime, run = F ? min(1, F.t / 5) : 0, sp = F ? min(1, F.v / 26) : 0, up = F ? F.up : 0; g.gain.setTargetAtTime(F ? (.25 * run + .95 * sp) * (1 - .62 * up) : 0, t, .3); g2.gain.setTargetAtTime(F ? (.05 * run + .30 * sp) * (1 - .55 * up) : 0, t, .3); f.frequency.setTargetAtTime(80 + 120 * sp, t, .4); f2.frequency.setTargetAtTime(240 + 420 * sp, t, .5); }; }
   const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; air = ac.createGain(); air.gain.value = 0; air.gain.setTargetAtTime(S.on ? .07 : .037, ac.currentTime, .72); s.connect(f).connect(air).connect(master); s.start(); music(); setInterval(music, 500); wake(); } catch (error) { console.error(error); ac = null; } };
 const boom = (vol = 1) => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + .25 + Math.random() * .4; s.buffer = nb; f.type = 'lowpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(70, t + .7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.20 * vol, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .9); s.connect(f).connect(g); g.connect(master); g.connect(hall); s.start(t, Math.random() * 2, 1); };

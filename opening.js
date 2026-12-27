@@ -78,21 +78,23 @@ function crtKey(progress) {
   const {context, enabled} = openingSound;
   if (!enabled || context?.state !== 'running') return;
   const t = context.currentTime;
-  if (t - lastKeyAt < .055) return;
+  if (t - lastKeyAt < .043) return;
   lastKeyAt = t;
   if (!typingNoise) {
-    typingNoise = context.createBuffer(1, Math.ceil(context.sampleRate * .025), context.sampleRate);
+    typingNoise = context.createBuffer(1, Math.ceil(context.sampleRate * .042), context.sampleRate);
     const samples = typingNoise.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   }
   const key = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
   key.buffer = typingNoise;
   filter.type = 'bandpass';
-  filter.frequency.value = 1200 + Math.random() * 500;
-  const fade = Math.min(1, (1 - progress) / .3);
+  filter.frequency.value = 950 + Math.random() * 450;
+  filter.Q.value = .65;
+  const fade = Math.max(.12, Math.min(1, (1 - progress) / .3));
   gain.gain.setValueAtTime(.0001, t);
-  gain.gain.linearRampToValueAtTime(.0001 + .024 * fade, t + .002);
-  gain.gain.exponentialRampToValueAtTime(.0001, t + .022);
+  gain.gain.linearRampToValueAtTime(.20 * fade, t + .003);
+  gain.gain.linearRampToValueAtTime(.052 * fade, t + .016);
+  gain.gain.exponentialRampToValueAtTime(.0001, t + .040);
   key.connect(filter).connect(gain).connect(context.destination);
   key.start(t);
 }
