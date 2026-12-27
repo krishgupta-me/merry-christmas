@@ -19,7 +19,8 @@ Six months went by so quickly. I would do every one of those days again.
 
 There is a seat by the window with your name on it. Come and sit next to me.`;
 const SIGNED = 'Krish';
-const SONG = 'https://open.spotify.com/track/5yJaXWIErrrsjQ3J0eR5aK'; // opens in Spotify
+const VINYL_PLAYLIST = 'https://open.spotify.com/playlist/2t9cZDK2hPEJ4Se8GZmGif';
+const VINYL_DURATION_MS = (8 * 60 + 8) * 1000;
 // what the windows look out on, from the front of the cabin to the back
 const PLACES_TO_GO = [['paris', 'Paris, one day soon.'], ['venice', 'Venice, just the two of us.'], ['rome', 'Rome, for the food and the long walks.'], ['amsterdam', 'Amsterdam, on two bicycles.'], ['santorini', 'Santorini, for the sunsets.'], ['alps', 'The Alps, one warm blanket between us.']];
 // six gifts hidden in the cabin. She can find them in any order; the months always come in order.
@@ -370,7 +371,7 @@ const finale = () => { freeMouse(); document.body.classList.toggle('fly', flying
 const ride = {said: 0, up: 0}, fly1 = dt => { const F = out.fly.S; out.fly.step(dt); out.update(dt); if ((ride.f = (ride.f || 0) + 1) % 6 === 0) moonTurn(false); if (engine) engine(F); if (F.s > 118 && ride.said < 1) { ride.said = 1; swell(); } if (F.up > .55) ride.up += dt; if (F.s > 478 && ride.said < 2) { ride.said = 2; if (seat) say('Look down. That is our village.', 6); } if (F.s > 790 && ride.said < 3) { ride.said = 3; if (seat) say('And now look up.', 5); } if (F.s > 455 + out.fly.lap && ride.said < 4 && !paused() && !boarding) { ride.said = 4; hush(); finale(); }
   if (lit >= 0 && !still) { const k = lit / .75 | 0; lit += dt; if ((lit / .75 | 0) !== k && k % 26 < 22) boom(.45); } };
 // ---- The song: her own player opens it, and our music steps aside ----
-let duck = 0; const playSong = () => { freeMouse(); const a = document.createElement('a'); a.href = SONG; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); duck = Date.now() + 212e3; if (!ending()) say('Our song is opening in Spotify.', 6); };
+let duck = 0; const playSong = () => { freeMouse(); const a = document.createElement('a'); a.href = VINYL_PLAYLIST; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); duck = Date.now() + VINYL_DURATION_MS; if (!ending()) say('Our two songs are opening in Spotify.', 6); };
 // ---- The letter ----
 const readLetter = () => { const l = home.letter; if (!l || l.t >= 0) return; l.t = 0; l.out = -1; l.rx = l.ry = 0; letGo(); S.vx = S.vz = 0; hush(); mark(null); l.grp.visible = true; layer(l.grp, 2); document.body.classList.add('hold'); wasLocked = document.pointerLockElement === canvas; if (wasLocked) freeMouse(); bell([523.25, 783.99]); };
 const foldLetter = () => { const l = home.letter; if (!reading() || l.out >= 0 || l.t < 1.6) return; l.out = 0; $('away').classList.remove('on'); $('away').inert = true; canvas.focus({preventScroll: true}); if (wasLocked) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {} };

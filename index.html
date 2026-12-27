@@ -90,7 +90,7 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 <script>if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');</script>
 <script type="module">
   import {openingFailed} from './opening.js?v=3';
-  import('./walk.js?v=5').catch(error => {
+  import('./walk.js?v=6').catch(error => {
     console.error(error);
     window.__failed = 1;
     openingFailed('The walk could not start. Reload to try again, or try a browser with WebGL 2.');
