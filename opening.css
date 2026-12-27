@@ -122,8 +122,6 @@
   font: 500 14px/1.2 var(--sans);
 }
 .letter-secondary:hover { color: var(--letter-gold); }
-#letter-sound { display: inline-flex; align-items: center; gap: 7px; }
-#letter-sound span { color: var(--letter-gold); }
 #msg {
   max-width: 34em;
   color: #e6d5c3;

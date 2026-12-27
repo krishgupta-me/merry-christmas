@@ -52,7 +52,7 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 .touch kbd,.touch .keys{display:none}.touch #mark em{left:38px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="opening.css?v=2">
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="First-person view: a lantern-lit walk to a wrapped plane, then its Christmas cabin"></canvas>
@@ -79,7 +79,6 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
       <button id="letter-next" class="letter-primary" type="button"><span>Read the letter</span><span aria-hidden="true">→</span></button>
       <button id="go" class="letter-primary" type="button" hidden><span>Follow the lanterns</span><span aria-hidden="true">→</span></button>
       <button id="letter-back" class="letter-secondary" type="button" hidden>Back</button>
-      <button id="letter-sound" class="letter-secondary" type="button" aria-label="Sound" aria-pressed="true" hidden>Sound <span>on</span></button>
     </div>
     <p id="msg" role="status" hidden></p>
   </article>
@@ -88,8 +87,8 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');</script>
 <script type="module">
-  import {openingFailed} from './opening.js';
-  import('./walk.js?v=3').catch(error => {
+  import {openingFailed} from './opening.js?v=2';
+  import('./walk.js?v=4').catch(error => {
     console.error(error);
     window.__failed = 1;
     openingFailed('The walk could not start. Reload to try again, or try a browser with WebGL 2.');

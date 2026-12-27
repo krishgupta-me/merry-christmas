@@ -7,8 +7,6 @@ const next = document.getElementById('letter-next');
 const back = document.getElementById('letter-back');
 const go = document.getElementById('go');
 const message = document.getElementById('msg');
-const sound = document.getElementById('letter-sound');
-const soundState = sound.querySelector('span');
 const Audio = window.AudioContext || window.webkitAudioContext;
 
 const letter = [
@@ -61,13 +59,10 @@ function updateSound() {
       openingSound.context = new Audio();
     } catch {
       openingSound.enabled = false;
-      sound.hidden = true;
     }
   }
   const context = openingSound.context;
   if (openingSound.enabled && context && context.state !== 'running') context.resume().catch(() => {});
-  sound.setAttribute('aria-pressed', String(openingSound.enabled));
-  soundState.textContent = openingSound.enabled ? 'on' : 'off';
   updatesSound(openingSound);
 }
 
@@ -82,15 +77,16 @@ export function toggleOpeningSound() {
   startOpeningSound();
 }
 
-sound.hidden = !Audio;
-sound.onclick = toggleOpeningSound;
+gate.addEventListener('click', () => {
+  if (!openingSound.started) startOpeningSound();
+});
 
 function updateActions() {
   const final = direct || page === letter.length - 1;
   next.hidden = final;
   go.hidden = !final || !ready;
   back.hidden = direct || !page;
-  message.hidden = !failure && (!final || ready);
+  message.hidden = !final || (ready && !failure);
   message.textContent = failure || 'The lanterns are still coming on…';
 }
 

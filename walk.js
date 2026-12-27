@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {buildOutside} from './outside.js';
 import {makeKeepsakes} from './keepsakes.js';
-import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js';
+import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js?v=2';
 
 // ---- Your words: change anything between the quotes ----
 const NAME = 'Anu';
@@ -36,7 +36,7 @@ const FINALE = ['Happy six months, Anu', '25 June to 25 December', 'With all my 
 const $ = id => document.getElementById(id), {sin, cos, PI, min, max, abs, exp, hypot} = Math;
 const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 const coarse = matchMedia('(pointer:coarse)').matches, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const canvas = $('c'); $('who').textContent = NAME; $('fin1').textContent = FINALE[0]; $('fin2').textContent = FINALE[1]; $('fin3').textContent = FINALE[2];
+const canvas = $('c'); $('fin1').textContent = FINALE[0]; $('fin2').textContent = FINALE[1]; $('fin3').textContent = FINALE[2];
 const renderer = new THREE.WebGLRenderer({canvas, antialias: false, powerPreference: 'high-performance'});
 renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 const gl = renderer.getContext(), aniso = renderer.capabilities.getMaxAnisotropy();
