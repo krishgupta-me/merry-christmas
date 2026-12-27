@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {buildOutside} from './outside.js';
 import {makeKeepsakes} from './keepsakes.js';
+import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js';
 
 // ---- Your words: change anything between the quotes ----
 const NAME = 'Anu';
@@ -332,7 +333,7 @@ const draw = dt => {
 const S = {x: 1.5, y: 0, z: -7.75, yaw: 0, pitch: -.10, vx: 0, vz: 0, step: 0, amp: 0, cy: 0, cp: -.10, wy: 0, wp: 0, on: false};  // yaw 0 looks down the aisle toward the tail (+z)
 const ZONES = [[1.33, 1.67, -9.95, .88], [-1.67, -1.33, -9.95, .88], [-2.35, 2.35, -7.98, -7.42], [-1.7, 1.7, .2, .88]]; // [x0,x1,z0,z1] where a body fits
 const inCabin = (x, z) => ZONES.some(a => x >= a[0] && x <= a[1] && z >= a[2] && z <= a[3]);
-const keys = {}, joy = {x: 0, y: 0}; let tour = true, tourT = 0;
+const keys = {}, joy = {x: 0, y: 0}; let tour = false, tourT = 0;
 const PLACES = {cabin: {name: 'cabin', scene, inside: inCabin, floorY: () => 0, speed: 1.25, run: 2.1, far: 60, key: .31, top: 4.5, den: .012, fall: 9, reach: 14, con: 1.17, tint: [.98, 1, 1.04]}};
 const HZ = [[-2.0, 1.62, .45, 1.72], [-.42, .42, -.12, .5]]; PLACES.home = {name: 'home', scene: homeScene, inside: (x, z) => HZ.some(a => x >= a[0] && x <= a[1] && z >= a[2] && z <= a[3]), floorY: () => 0, speed: 1.1, run: 1.8, far: 40, key: .20, top: 5, den: .012, fall: 9, reach: 8, con: 1.18, tint: [.93, 1, 1.13]};
 let place = null; const inside = (x, z) => place.inside(x, z);
@@ -417,7 +418,7 @@ const goTo = async name => { if (name === 'cabin') return board(); if (boarding)
 const enter = (name, spot) => { if (reading()) { home.letter.out = .96; $('away').classList.remove('on'); $('away').inert = true; holdLetter(.01); } if (held1) { held1.out = Math.max(held1.out, .6); $('card').classList.remove('on'); $('card').inert = true; holdGift(.1); focus = 0; } place = PLACES[name]; const p = spot || (name === 'cabin' ? {x: 1.5, z: -7.75, yaw: 0, pitch: -.1} : S.was ? {x: -6.1, z: 35, yaw: -1.22, pitch: world.gifts.length && world.gifts.every(g => g.found) ? .24 : -.1} : out.spawn); if (name === 'cabin') S.was = 1; Object.assign(S, {x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch, cy: p.yaw, cp: p.pitch, vx: 0, vz: 0, wy: 0, wp: 0}); S.y = place.floorY(S.x, S.z); mEye.uniforms.key.value = place.key; mEye.uniforms.top.value = place.top; document.body.classList.toggle('in', name !== 'out'); mLens.uniforms.tint.value.fromArray(place.tint); mLens.uniforms.con.value = place.con; idle = 0; mark(null); renderer.shadowMap.needsUpdate = true; size(); };
 $('stay').onclick = () => { endOff(); if (seat) say(coarse ? 'Use the left thumb to stand up and walk about.' : 'Walk to stand up. The windows are all yours.', 6); }; $('show').onclick = async () => { endOff(); if (flying()) { if (!seat) sit(); seat.free = 0; out.celebrate(); lit = 0; say('Look outside.', 4); return; } await goTo('out'); say('Look up.', 5); };
 $('mark').onclick = () => { near?.act(); canvas.focus({preventScroll: true}); }; $('keep').onclick = keepIt; $('open').onclick = () => menu(true); $('resume').onclick = () => menu(false); $('sit').onclick = () => { menu(false); if (steer || boarding) return; seat ? stand() : sit(); canvas.focus({preventScroll: true}); }; $('up').onclick = () => { stand(); canvas.focus({preventScroll: true}); }; $('hint').onclick = () => { menu(false); hintKey(); }; $('song').onclick = () => { menu(false); playSong(); }; $('song2').onclick = playSong; $('away').onclick = foldLetter;
-$('place').onclick = () => { menu(false); if (steer || boarding || $('fade').classList.contains('on')) return; place.name === 'out' ? board() : goTo('out'); }; $('sound').onclick = () => { quiet = !quiet; if (master) master.gain.setTargetAtTime(quiet ? 0 : 1, ac.currentTime, .15); $('sound').textContent = quiet ? 'Turn sound on' : 'Turn sound off'; };
+$('place').onclick = () => { menu(false); if (steer || boarding || $('fade').classList.contains('on')) return; place.name === 'out' ? board() : goTo('out'); }; $('sound').onclick = toggleOpeningSound;
 const wob = (t, s) => sin(t * .83 + s) * .5 + sin(t * 1.71 + s * 2.3) * .3 + sin(t * 3.13 + s * 4.1) * .2;
 // the opening shot walks by itself until someone takes over
 const PATH = [[1.5, -7.75, 0, -.10, 0], [1.5, -5.6, .10, -.12, 3.2], [1.5, -4.1, -.62, -.20, 5.6], [1.5, -2.6, .18, -.05, 8], [1.5, -.6, .05, -.12, 11], [1.35, .5, -1.3, -.08, 13.5], [-1.4, .52, -2.4, -.1, 17], [-1.5, -.4, -3.14, -.14, 19], [-1.5, -3.4, -3.5, -.16, 23], [-1.5, -6.2, -3.0, -.04, 27], [-1.45, -7.6, -4.1, -.1, 29.5], [0, -7.7, -4.6, -.05, 32], [1.45, -7.75, -6.0, -.1, 35]];
@@ -476,7 +477,7 @@ const move = dt => {
   mark(free && near && !$('fade').classList.contains('on') ? near.p : null);
 };
 // ---- Sound: air, steps, and a small music box in a large room. All synthesised, nothing sampled. ----
-let ac, master, hall, hall2, nb, quiet = false;
+let ac, master, hall, hall2, nb, air, quiet = false;
 const noiseBuf = () => { const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; d[i] = l * 6; } return b; };
 const tone = (h, t, len, vol, type = 'sine', att = .008, wet = .6, to = master) => { const o = ac.createOscillator(), g = ac.createGain(), w = ac.createGain(); o.type = type; o.frequency.value = h; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0002, t + len); w.gain.value = wet; o.connect(g); g.connect(to); g.connect(w); w.connect(to === master ? hall : hall2); o.start(t); o.stop(t + len + .1); };
 const box1 = (h, t, v = .05, to = master) => { tone(h, t, 2.6, v, 'sine', .004, .6, to); tone(h * 2.76, t, .7, v * .22, 'sine', .003, .6, to); tone(h * 5.4, t, .22, v * .10, 'sine', .002, .6, to); };
@@ -487,12 +488,17 @@ const TUNE = [[0, 16, 1], [1, 19, 1], [2, 24, 1.5], [3.5, 23, .5], [4, 21, 1], [
   [32, 21, 1], [33, 24, 1], [34, 28, 2], [36, 26, .5], [36.5, 24, .5], [37, 23, 1], [38, 19, 2], [40, 17, 1], [41, 21, 1], [42, 24, 2], [44, 23, .5], [44.5, 21, .5], [45, 19, 3], [48, 16, 1], [49, 19, 1], [50, 24, 1], [51, 28, 1], [52, 29, 1.5], [53.5, 28, .5], [54, 26, 2], [56, 24, .5], [56.5, 23, .5], [57, 21, 1], [58, 19, 1], [59, 23, 1], [60, 24, 4]];
 const BASS = [[0, 7, 12, 16], [-3, 4, 9, 12], [2, 9, 14, 17], [-5, 2, 11, 14], [0, 7, 12, 16], [2, 9, 14, 17], [-7, 0, 9, 12], [0, 7, 12, 16], [-3, 4, 12, 16], [4, 7, 11, 14], [-7, 0, 9, 12], [-5, 2, 11, 14], [0, 7, 12, 16], [-7, 0, 9, 14], [-5, 2, 7, 11], [0, 7, 12, 19]];
 const hz = n => 261.63 * 2 ** (n / 12), BEAT = .80, LOOP = 72; let beat0 = 0, next1 = 0, evs = null, band;
-const music = () => { if (!ac || document.hidden) return; const now = ac.currentTime; band.gain.setTargetAtTime(Date.now() < duck ? 0 : place.name === 'home' ? .85 : 1, now, .5); if (!evs) { evs = []; for (const [b, n, l] of TUNE) evs.push([b, n, 0, l]); BASS.forEach((c, i) => c.forEach((n, k) => evs.push([i * 4 + k, n - 12, 1, 1]))); evs.sort((a, b) => a[0] - b[0]); beat0 = now + 1.2; next1 = 0; }
+const music = () => {
+  if (!ac || document.hidden) return;
+  const now = ac.currentTime;
+  const level = !S.on ? .34 : place?.name === 'home' ? .85 : 1;
+  band.gain.setTargetAtTime(Date.now() < duck ? 0 : level, now, .65);
+  if (!evs) { evs = []; for (const [b, n, l] of TUNE) evs.push([b, n, 0, l]); BASS.forEach((c, i) => c.forEach((n, k) => evs.push([i * 4 + k, n - 12, 1, 1]))); evs.sort((a, b) => a[0] - b[0]); beat0 = now + .45; next1 = 0; }
   while (next1 < evs.length) { const [b, n, low, l] = evs[next1], t = beat0 + b * BEAT; if (t > now + 1.6) return; if (t > now) { const j = Math.random() * .014; low ? box1(hz(n), t + j, .016 + Math.random() * .005, band) : box1(hz(n + 12), t + j, .036 + .006 * l + Math.random() * .008, band); if (low && !(b % 8)) tone(hz(n - 12), t, 7, .012, 'triangle', 1.4, .8, band); } next1++; } if (now > beat0 + (LOOP - 2) * BEAT) { beat0 = max(beat0 + LOOP * BEAT, now + .5); next1 = 0; } };
 let engine = null; const crackle = () => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + Math.random() * .1; s.buffer = nb; s.playbackRate.value = 3 + Math.random() * 3; f.type = 'highpass'; f.frequency.value = 900 + Math.random() * 2200; g.gain.setValueAtTime(.05 + Math.random() ** 3 * .30, t); g.gain.exponentialRampToValueAtTime(.0004, t + .012 + Math.random() * .05); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 2, .1); };
-const sound = () => { try { ac = new (window.AudioContext || webkitAudioContext)(); master = ac.createGain(); const cp = ac.createDynamicsCompressor(); master.connect(cp).connect(ac.destination); nb = noiseBuf(); band = ac.createGain(); band.connect(master); hall2 = ac.createGain(); hall = ac.createConvolver(); { const b = ac.createBuffer(2, ac.sampleRate * 3.2, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } hall.buffer = b; const g = ac.createGain(); g.gain.value = .55; hall.connect(g).connect(master); hall2.connect(hall); }
+const sound = context => { try { ac = context; master = ac.createGain(); master.gain.value = quiet ? 0 : 1; const cp = ac.createDynamicsCompressor(); master.connect(cp).connect(ac.destination); nb = noiseBuf(); band = ac.createGain(); band.gain.value = S.on ? 1 : .34; band.connect(master); hall2 = ac.createGain(); hall = ac.createConvolver(); { const b = ac.createBuffer(2, ac.sampleRate * 3.2, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; } hall.buffer = b; const g = ac.createGain(); g.gain.value = .55; hall.connect(g).connect(master); hall2.connect(hall); }
   { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), s2 = ac.createBufferSource(), f2 = ac.createBiquadFilter(), g2 = ac.createGain(); s.buffer = s2.buffer = nb; s.loop = s2.loop = true; f.type = 'lowpass'; f.frequency.value = 90; f2.type = 'bandpass'; f2.frequency.value = 300; f2.Q.value = .6; g.gain.value = g2.gain.value = 0; s.connect(f).connect(g).connect(master); s2.connect(f2).connect(g2).connect(master); s.start(); s2.start(0, 1.3); engine = F => { const t = ac.currentTime, run = F ? min(1, F.t / 5) : 0, sp = F ? min(1, F.v / 26) : 0, up = F ? F.up : 0; g.gain.setTargetAtTime(F ? (.25 * run + .95 * sp) * (1 - .62 * up) : 0, t, .3); g2.gain.setTargetAtTime(F ? (.05 * run + .30 * sp) * (1 - .55 * up) : 0, t, .3); f.frequency.setTargetAtTime(80 + 120 * sp, t, .4); f2.frequency.setTargetAtTime(240 + 420 * sp, t, .5); }; }
-  const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = ac.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(.07, ac.currentTime + 2.5); s.connect(f).connect(g).connect(master); s.start(); setInterval(music, 500); wake(); } catch { ac = null; } };
+  const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; air = ac.createGain(); air.gain.value = 0; air.gain.setTargetAtTime(S.on ? .07 : .037, ac.currentTime, .72); s.connect(f).connect(air).connect(master); s.start(); music(); setInterval(music, 500); wake(); } catch (error) { console.error(error); ac = null; } };
 const boom = (vol = 1) => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + .25 + Math.random() * .4; s.buffer = nb; f.type = 'lowpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(70, t + .7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.20 * vol, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .9); s.connect(f).connect(g); g.connect(master); g.connect(hall); s.start(t, Math.random() * 2, 1); };
 const wake = () => { if (ac && !document.hidden && ac.state !== 'running') ac.resume().catch(() => {}); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake); document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend().catch(() => {}) : wake(); });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); freeMouse(); $('lost').hidden = false; }); $('reload').onclick = () => location.reload();
@@ -538,9 +544,39 @@ const foot = speed => {
   hit(surface.texture, surface.scuff, .012, surface.tail * .78, 3);
 };
 
-$('go').onclick = () => { S.on = true; $('gate').classList.add('off'); $('gate').inert = true; $('open').hidden = false; canvas.focus({preventScroll: true}); sound(); arrival(); tour = false; if (!coarse) try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {} if (place.name === 'cabin') { S.yaw %= 2 * PI; S.cy = S.yaw; S.wy = 0; if (!inside(S.x, S.z)) { S.x = 1.5; S.z = -7.75; } } setTimeout(() => say(place.name === 'cabin' ? 'Six gifts are hidden in this cabin. Look for blue boxes with a gold ribbon.' : 'Follow the red carpet to the plane.', 7), 1200); };
+bindOpeningSound(({enabled, context}) => {
+  quiet = !enabled;
+  if (context && !ac) sound(context);
+  if (ac) master.gain.setTargetAtTime(quiet ? 0 : 1, ac.currentTime, .12);
+  $('sound').textContent = quiet ? 'Turn sound on' : 'Turn sound off';
+});
+$('sound').hidden = !(window.AudioContext || window.webkitAudioContext);
+
+$('go').onclick = () => {
+  S.on = true;
+  $('gate').classList.add('off');
+  $('gate').inert = true;
+  $('open').hidden = false;
+  canvas.focus({preventScroll: true});
+  startOpeningSound();
+  if (air && ac) air.gain.setTargetAtTime(.07, ac.currentTime, .7);
+  arrival();
+  tour = false;
+  if (!coarse) try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch {}
+  if (place.name === 'cabin') {
+    S.yaw %= 2 * PI;
+    S.cy = S.yaw;
+    S.wy = 0;
+    if (!inside(S.x, S.z)) { S.x = 1.5; S.z = -7.75; }
+  }
+  setTimeout(() => {
+    const invitation = place.name === 'cabin' ? 'Look for the six gifts with gold ribbons.' : 'Follow the lanterns along the red carpet.';
+    const controls = coarse ? 'Left thumb to walk, right thumb to look.' : 'W A S D to walk, mouse to look.';
+    say(invitation + ' ' + controls, 11);
+  }, still ? 500 : 1600);
+};
 let last = 0, slow = 16, n = 0;
-let was = null, good = 0, ups = 0; let warm = 0; const frame = now => { requestAnimationFrame(frame); if (window.__tv === 1 && ++warm > 4) { last = now; return; } const dt = min(.05, (now - last) / 1000 || .016); if (place !== was) { was = place; n = -90; slow = 16; good = 0; }
+let was = null, good = 0, ups = 0; const frame = now => { requestAnimationFrame(frame); const dt = min(.05, (now - last) / 1000 || .016); if (place !== was) { was = place; n = -90; slow = 16; good = 0; }
   if (last && !document.hidden && now - last < 400 && ++n > 0) { slow = slow * .95 + (now - last) * .05; good = slow < 17.6 ? good + 1 : 0;
     if (n > 60 && slow > 26) { if (tier < 2) { tier++; out?.tier(tier); if (tier === 2) { main.samples = 2; main.dispose(); } size(); } else if (dpr > .75) { dpr = max(.75, dpr * .84); size(); } n = 0; slow = 16; good = 0; }
     else if (good > 900 && ups < 1 && (tier > 0 || dpr < fit() - .02)) { ups++; good = 0; n = -30; if (dpr < fit() - .02) dpr = fit(); else { tier--; out?.tier(tier); if (tier === 1) { main.samples = 4; main.dispose(); } } size(); } }
@@ -551,7 +587,7 @@ try {
   await Promise.all(['300 30px Cormorant', '600 30px Cormorant', 'italic 500 30px Cormorant', '500 30px "Instrument Sans"', '400 60px "Homemade Apple"'].map(f => document.fonts.load(f))).catch(() => {}); const first = location.hash === '#cabin';
   if (window.__bake) await makeOut(); else await loadOut(); PLACES.out = outPlace(); if (first) await startCabin();
   enter(first ? 'cabin' : 'out'); move(.016); draw(9);
-  $('msg').textContent = coarse ? 'Left thumb walks, right thumb looks around. Tap a gift to open it.' : 'W A S D to walk, mouse to look, click to open a gift, Esc for the menu.'; $('gate').classList.add('ready'); $('go').hidden = false; window.__ready = true;
+  window.__ready = true; openingReady();
   if (window.__test) window.__w = {S, move, draw, size, camera, renderer, scene, world, U, O, mLens, mEye, PLACES, enter, openGift, keepIt, menu, hint, held: () => held1, focus: () => focus, out: () => out, startCabin, setTour: v => { tour = v; }, rain: v => { rain = v; }, board, steering: () => steer, cur: () => place.name, home, visit, readLetter, foldLetter, takeOff, sit, stand, seat: () => seat, setHour, loadNight, loadRoom: () => roomReady ||= loadRoom(), ride, finale, goTo, airCam, HOME}; else { requestAnimationFrame(frame); if (!first) startCabin().catch(e => console.error(e)); }
-} catch (e) { console.error(e); window.__failed = 1; $('bar').hidden = true; $('msg').textContent = 'This could not load. Check your connection and reload the page.'; }
+} catch (e) { console.error(e); window.__failed = 1; openingFailed('The walk could not load. Check your connection and reload to try again.'); }
 function outPlace() { return {name: 'out', scene: out.scene, inside: out.inside, floorY: out.floorY, speed: 3.1, run: 6.2, far: 1500, key: .125, top: 3.0, den: .0075, fall: 4, reach: 90, con: 1.36, tint: [.95, 1.01, 1.02]}; }
