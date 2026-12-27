@@ -73,11 +73,52 @@ Hey, you. Merry Christmas, my favourite person.`,
   'Dear Santa, I think I already got my favourite gift this year.',
 ];
 
+let typingNoise, lastKeyAt = -Infinity;
+function crtKey(progress) {
+  const {context, enabled} = openingSound;
+  if (!enabled || context?.state !== 'running') return;
+  const t = context.currentTime;
+  if (t - lastKeyAt < .055) return;
+  lastKeyAt = t;
+  if (!typingNoise) {
+    typingNoise = context.createBuffer(1, Math.ceil(context.sampleRate * .025), context.sampleRate);
+    const samples = typingNoise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  const key = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
+  key.buffer = typingNoise;
+  filter.type = 'bandpass';
+  filter.frequency.value = 1200 + Math.random() * 500;
+  const fade = Math.min(1, (1 - progress) / .3);
+  gain.gain.setValueAtTime(.0001, t);
+  gain.gain.linearRampToValueAtTime(.0001 + .024 * fade, t + .002);
+  gain.gain.exponentialRampToValueAtTime(.0001, t + .022);
+  key.connect(filter).connect(gain).connect(context.destination);
+  key.start(t);
+}
+
+function crtChime() {
+  const {context, enabled} = openingSound;
+  if (!enabled || !context) return;
+  const t = context.currentTime;
+  for (const [frequency, delay, volume] of [[196, 0, .022], [293.66, .12, .012]]) {
+    const note = context.createOscillator(), gain = context.createGain();
+    const start = t + delay;
+    note.frequency.value = frequency;
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + .035);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + .65);
+    note.connect(gain).connect(context.destination);
+    note.start(start);
+    note.stop(start + .66);
+  }
+}
+
 function showCRT() {
   const ink = tv.querySelector('.ink'), screen = tv.querySelector('.screen'), monitor = tv.querySelector('.monitor');
   const dark = tv.querySelector('.dark'), glass = tv.querySelector('.glass');
   const typed = $('typed'), ahead = $('ahead'), next = $('tv-next'), previous = $('tv-back'), skip = $('tv-skip'), status = $('tv-status');
-  let page = 0, position = 0, characters = [], emphasis = false, timer = 0, phase = 'reading';
+  let page = 0, position = 0, characters = [], emphasis = false, timer = 0, phase = 'invitation';
   let returnFocus = false;
 
   function append(character) {
@@ -101,6 +142,7 @@ function showCRT() {
     if (position === characters.length) return showRest();
     const character = characters[position++];
     append(character);
+    if (!/\s/.test(character)) crtKey(position / characters.length);
     if (/\s/.test(character) || position === 1) {
       let end = position;
       while (end < characters.length && !/[\s*]/.test(characters[end])) end++;
@@ -143,12 +185,14 @@ function showCRT() {
     tv.inert = true;
     try {
       if (reducedMotion || !ready || !tv.animate) {
+        if (ready) crtChime();
         if (tv.animate) await tv.animate([{opacity: 1}, {opacity: 0}], {duration: 600, fill: 'forwards'}).finished;
         return;
       }
 
       ink.style.opacity = 0;
       await new Promise(resolve => setTimeout(resolve, 750));
+      crtChime();
       await dark.animate([
         {opacity: 1}, {opacity: .55, offset: .10}, {opacity: .92, offset: .17},
         {opacity: .35, offset: .34}, {opacity: .5, offset: .42}, {opacity: 0},
@@ -193,6 +237,7 @@ function showCRT() {
     returnFocus = event.detail === 0;
     if (phase === 'waiting' || phase === 'transition') return;
     if (bypass) return enter();
+    if (phase === 'invitation') return showPage();
     if (phase === 'typing') return showRest();
     if (page === letter.length - 1) return enter();
     page++;
@@ -214,7 +259,11 @@ function showCRT() {
   gate.inert = true;
   document.body.classList.add('tv');
   tv.hidden = false;
-  showPage();
+  const invitation = document.createElement('b');
+  invitation.textContent = letter[0].split('*')[1];
+  typed.append(invitation);
+  $('tvread').textContent = invitation.textContent;
+  next.textContent = 'Read the letter';
 }
 
 updateGate();
