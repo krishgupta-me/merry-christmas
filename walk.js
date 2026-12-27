@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {buildOutside} from './outside.js';
 import {makeKeepsakes} from './keepsakes.js';
-import {bindOpeningSound, openingFailed, openingReady, startOpeningSound, toggleOpeningSound} from './opening.js?v=5';
+import {bindOpeningSound, openingFailed, openingReady, openingSound, startOpeningSound, toggleOpeningSound} from './opening.js?v=6';
 
 // ---- Your words: change anything between the quotes ----
 const NAME = 'Anu';
@@ -513,7 +513,9 @@ const TUNE = [[0, 16, 1], [1, 19, 1], [2, 24, 1.5], [3.5, 23, .5], [4, 21, 1], [
   [32, 21, 1], [33, 24, 1], [34, 28, 2], [36, 26, .5], [36.5, 24, .5], [37, 23, 1], [38, 19, 2], [40, 17, 1], [41, 21, 1], [42, 24, 2], [44, 23, .5], [44.5, 21, .5], [45, 19, 3], [48, 16, 1], [49, 19, 1], [50, 24, 1], [51, 28, 1], [52, 29, 1.5], [53.5, 28, .5], [54, 26, 2], [56, 24, .5], [56.5, 23, .5], [57, 21, 1], [58, 19, 1], [59, 23, 1], [60, 24, 4]];
 const BASS = [[0, 7, 12, 16], [-3, 4, 9, 12], [2, 9, 14, 17], [-5, 2, 11, 14], [0, 7, 12, 16], [2, 9, 14, 17], [-7, 0, 9, 12], [0, 7, 12, 16], [-3, 4, 12, 16], [4, 7, 11, 14], [-7, 0, 9, 12], [-5, 2, 11, 14], [0, 7, 12, 16], [-7, 0, 9, 14], [-5, 2, 7, 11], [0, 7, 12, 19]];
 const hz = n => 261.63 * 2 ** (n / 12), BEAT = .80, LOOP = 72; let beat0 = 0, next1 = 0, evs = null, band;
+const scoreAllowed = () => S.on || openingSound.score;
 const musicLevel = () => {
+  if (!scoreAllowed()) return 0;
   if (document.body.classList.contains('tv')) return .13;
   if (!S.on) return .34;
   return place?.name === 'home' ? .85 : 1;
@@ -522,12 +524,13 @@ const updateMusicLevel = () => {
   if (!band) return;
   const level = musicLevel();
   band.gain.setTargetAtTime(vinylPlaying ? 0 : level, ac.currentTime, .35);
-  hall2.gain.setTargetAtTime(vinylPlaying ? 0 : 1, ac.currentTime, .35);
+  hall2.gain.setTargetAtTime(vinylPlaying || !scoreAllowed() ? 0 : 1, ac.currentTime, .35);
 };
 const music = () => {
   if (!ac || document.hidden) return;
   const now = ac.currentTime;
   updateMusicLevel();
+  if (!scoreAllowed()) return;
   if (!evs) { evs = []; for (const [b, n, l] of TUNE) evs.push([b, n, 0, l]); BASS.forEach((c, i) => c.forEach((n, k) => evs.push([i * 4 + k, n - 12, 1, 1]))); evs.sort((a, b) => a[0] - b[0]); beat0 = now + .45; next1 = 0; }
   while (next1 < evs.length) { const [b, n, low, l] = evs[next1], t = beat0 + b * BEAT; if (t > now + 1.6) return; if (t > now) { const j = Math.random() * .014; low ? box1(hz(n), t + j, .016 + Math.random() * .005, band) : box1(hz(n + 12), t + j, .036 + .006 * l + Math.random() * .008, band); if (low && !(b % 8)) tone(hz(n - 12), t, 7, .012, 'triangle', 1.4, .8, band); } next1++; } if (now > beat0 + (LOOP - 2) * BEAT) { beat0 = max(beat0 + LOOP * BEAT, now + .5); next1 = 0; } };
 let engine = null; const crackle = () => { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + Math.random() * .1; s.buffer = nb; s.playbackRate.value = 3 + Math.random() * 3; f.type = 'highpass'; f.frequency.value = 900 + Math.random() * 2200; g.gain.setValueAtTime(.05 + Math.random() ** 3 * .30, t); g.gain.exponentialRampToValueAtTime(.0004, t + .012 + Math.random() * .05); s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 2, .1); };
@@ -582,6 +585,7 @@ const foot = speed => {
 bindOpeningSound(({enabled, context}) => {
   quiet = !enabled;
   if (context && !ac) sound(context);
+  else music();
   if (ac) master.gain.setTargetAtTime(quiet ? 0 : 1, ac.currentTime, .12);
   vinyl.muted = quiet;
   $('sound').textContent = quiet ? 'Turn sound on' : 'Turn sound off';

@@ -6,7 +6,7 @@ const direct = !!location.hash || !!window.__test;
 let ready = false;
 let failure = '';
 let updatesSound = () => {};
-export const openingSound = {enabled: !!Audio, started: false, context: null};
+export const openingSound = {enabled: !!Audio, started: false, context: null, score: direct};
 
 export function bindOpeningSound(update) {
   updatesSound = update;
@@ -165,7 +165,12 @@ function showCRT() {
     characters = [...letter[page]];
     $('tvread').textContent = letter[page].replace(/\*/g, '');
     previous.hidden = page === 0;
-    next.textContent = page === letter.length - 1 ? 'Look inside' : 'Continue';
+    const finalPage = page === letter.length - 1;
+    next.textContent = finalPage ? 'Look inside' : 'Continue';
+    if (openingSound.score !== finalPage) {
+      openingSound.score = finalPage;
+      updatesSound(openingSound);
+    }
     if (reducedMotion) showRest();
     else {
       phase = 'typing';

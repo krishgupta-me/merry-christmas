@@ -89,8 +89,8 @@ kbd{font:600 14px/1 var(--sans);display:inline-grid;place-items:center;min-width
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');</script>
 <script type="module">
-  import {openingFailed} from './opening.js?v=5';
-  import('./walk.js?v=9').catch(error => {
+  import {openingFailed} from './opening.js?v=6';
+  import('./walk.js?v=10').catch(error => {
     console.error(error);
     window.__failed = 1;
     openingFailed('The walk could not start. Reload to try again, or try a browser with WebGL 2.');
